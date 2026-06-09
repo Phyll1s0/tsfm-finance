@@ -1,0 +1,510 @@
+\documentclass{article}
+
+\usepackage[final]{neurips_2023}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\hypersetup{hypertexnames=false}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{paperBlue}{HTML}{4C72B0}
+\definecolor{paperBlueFill}{HTML}{DEE7F6}
+\definecolor{paperTeal}{HTML}{2CB8B1}
+\definecolor{paperTealFill}{HTML}{DDF4F1}
+\definecolor{paperAmber}{HTML}{E2A400}
+\definecolor{paperAmberFill}{HTML}{FFF1C9}
+\definecolor{paperGreen}{HTML}{6BA84F}
+\definecolor{paperGreenFill}{HTML}{E7F1DE}
+\definecolor{paperRed}{HTML}{D65F5F}
+\definecolor{paperRedFill}{HTML}{F8D7DA}
+\definecolor{paperGray}{HTML}{5A6573}
+\definecolor{paperGrayFill}{HTML}{F1F3F5}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric}
+
+\makeatletter
+\renewcommand{\@noticestring}{CS3308 Machine Learning Final Project, Shanghai Jiao Tong University, 2026.}
+\makeatother
+
+\title{IC-MoE PatchTST: Industry-Conditioned Time-Series Transformer Adaptation for Financial Forecasting}
+
+\author{
+  Hao Lou\\
+  Shanghai Jiao Tong University \\
+  \texttt{CS3308 Machine Learning Project}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Financial forecasting is often evaluated as point prediction, but many financial decisions require comparing instruments under the same market date and ranking them by future relative return. This paper studies financial time-series foundation model adaptation for Chinese A-share OHLCV/K-line data and proposes \textbf{IC-MoE PatchTST}, an industry-conditioned patched Transformer for multi-horizon return ranking. The model keeps a shared continuous-input PatchTST backbone, trains horizon-specific ranking heads for 5-, 20-, and 30-day returns, and injects industry structure through a lightweight residual adapter followed by soft mixture-of-experts scoring. This design shares temporal representations across the market while allowing industry-dependent hidden-state shifts, avoiding the data fragmentation of training isolated per-industry Transformers. We further define an all-A 300 same-date RankIC benchmark and pair it with sector-neutral and cost-aware audits so that reported gains reflect ranking ability rather than only broad industry exposure. On 552 common test dates, IC-MoE PatchTST reaches 0.1166/0.1549/0.1549 RankIC on h5/h20/h30, improving the strongest non-adapter PatchTST baseline by 5.9\%, 14.8\%, and 11.5\%, with an 11.1\% macro RankIC lift. It also improves macro RankIC by 32.4\% over DLinear and 28.5\% over Ridge K-line features, while retaining 95.6\% of its raw signal after sector-neutral scoring. The results show that task-aligned ranking objectives and industry-conditioned soft MoE adaptation can materially strengthen financial TSFM performance under limited compute.
+\end{abstract}
+
+\section{Introduction}
+
+Financial time-series prediction is often described as predicting whether a stock will go up tomorrow. In quantitative research, a more stable and more useful task is usually cross-sectional ranking: given a universe of tradable assets on the same date, assign scores such that high-scored assets have higher future returns than low-scored assets. This formulation is important because it separates stock selection from the overall market direction. A ranking model may still be useful in a falling market if it ranks relatively resilient assets above weaker ones.
+
+Recent time-series foundation models provide a new set of ideas for this problem. TimesFM uses a decoder-only patched architecture and large-scale pretraining for generic time-series forecasting \citep{das2024timesfm}. Chronos treats time series as a language-like sequence by scaling and quantizing real values into tokens and training Transformer language models with cross-entropy \citep{ansari2024chronos}. Kronos is the closest prior work to this study: it treats financial candlestick data as a market language, builds a specialized tokenizer for OHLCV/K-line data, and evaluates return prediction, price forecasting, volatility prediction, synthetic generation, and investment simulation \citep{shi2025kronos}. These papers suggest that financial sequence modeling should not be reduced to a single close-price regression task.
+
+However, directly comparing our results with the original TimesFM, Chronos, or Kronos leaderboards would be misleading. TimesFM and Chronos mainly evaluate generic forecasting datasets with metrics such as MASE, scaled MAE, or WQL. Kronos is financial, but the full paper setting uses large-scale pretraining across markets and does not coincide with our A-share universe, horizons, or calendar split. Therefore, the first contribution of this work is not a larger model, but a more carefully aligned benchmark. All local models are evaluated on the same A-share dates, the same asset universe, the same future-return labels, and the same daily cross-sectional RankIC metric.
+
+The second contribution is a single proposed model rather than a collection of loosely related predictors. We call it IC-MoE PatchTST. It starts from a continuous OHLCV/K-line PatchTST-style backbone \citep{nie2023patchtst}, then adds a lightweight industry-conditioned residual adapter and soft expert heads. Ridge, DLinear \citep{zeng2023dlinear}, public Kronos direct transfer, and token language-model probes are used as baselines or diagnostics, not as alternative proposed models. The central claim is therefore specific: industry-conditioned adaptation improves a patched time-series Transformer for A-share ranking.
+
+Finally, we provide diagnostic evidence around this main model. Pure next-token tokenization is weaker than return-aware ranking, public Kronos direct transfer is positive but not dominant on our matched A-share windows, expanding the stock pool from 300 to 1000 under the same fixed-compute protocol is not automatically beneficial, and industry exposure must be audited rather than hidden.
+
+Concretely, this paper makes three contributions. First, it defines an A-share TSFM benchmark centered on same-date cross-sectional RankIC rather than generic price forecasting. Second, it proposes IC-MoE PatchTST, a shared patched Transformer with industry-conditioned residual adaptation and soft expert heads; the model gives an 11.1\% macro RankIC lift over the strongest non-adapter PatchTST baseline. Third, it reports external-model comparisons and financial audits, including DLinear, public Kronos transfer, Chronos/TimesFM Bitcoin checks, sector-neutral RankIC, and scale diagnostics.
+
+\section{Related Work}
+
+\paragraph{General time-series foundation models.}
+TimesFM is a decoder-only foundation model for time-series forecasting, pretrained on a large corpus of real-world time points and evaluated for zero-shot forecasting across many datasets \citep{das2024timesfm}. Its core inspiration for this work is patch-based continuous sequence modeling: instead of treating every time step as a separate token, local windows can be embedded as patches, reducing attention length and allowing flexible horizons. PatchTST follows a similar practical motivation. It segments each channel into patches and uses a channel-independent Transformer, improving long-term forecasting efficiency and accuracy \citep{nie2023patchtst}. IC-MoE PatchTST follows this continuous patched family, but changes the output from point forecasting to cross-sectional future-return ranking.
+
+\paragraph{Time series as language.}
+Chronos proposes a different route: scale and quantize numerical series into discrete tokens, then train T5-style sequence models with cross-entropy \citep{ansari2024chronos,raffel2020t5}. We use this idea only as a diagnostic comparison. Its empirical role is to show that language-model pretraining and next-token cross-entropy do not automatically optimize equity RankIC; the final model remains continuous-input IC-MoE PatchTST.
+
+\paragraph{Financial foundation models.}
+Kronos is designed specifically for financial K-line sequences and proposes a tokenizer that preserves price dynamics and trading activity patterns \citep{shi2025kronos}. It also motivates a broader benchmark including return metrics, price-channel forecasting, volatility prediction, and investment simulation. Our benchmark borrows this multi-metric philosophy, but with a different scope: we do not train a 100M or 500M parameter financial foundation model from scratch. We instead evaluate public Kronos checkpoint transfer on matched A-share windows and study how local task adaptation can improve ranking.
+
+\paragraph{Strong classical and linear baselines.}
+The DLinear paper argues that simple linear models can be surprisingly strong in long-term time-series forecasting \citep{zeng2023dlinear}. In finance this warning is even more important. Ridge regression on K-line features and reversal factors based on past returns are not trivial baselines; they encode known market behaviors and can outperform neural models in some windows. We therefore keep Ridge, DLinear, and reversal factors in every serious comparison. Qlib-style portfolio evaluation is also relevant because ranking metrics should be checked against turnover, costs, and drawdown \citep{yang2020qlib}.
+
+\section{Task and Benchmark Design}
+
+\subsection{Problem Formulation}
+
+Let \(i\) index a stock, \(t\) a trading date, and \(h \in \{5,20,30\}\) the prediction horizon. The model observes a length-\(L\) multivariate OHLCV/K-line window
+\[
+X_{i,t} = \left[x_{i,t-L+1}, \ldots, x_{i,t}\right] \in \mathbb{R}^{L \times C},
+\]
+where channels include open, high, low, close, volume, amount proxy, normalized returns, volatility features, and related K-line transforms. The target is the future log return
+\begin{equation}
+y_{i,t,h} = \log C_{i,t+h} - \log C_{i,t},
+\end{equation}
+where \(C_{i,t}\) is the close price. A model outputs a ranking score
+\begin{equation}
+s_{i,t,h} = f_{\theta}(X_{i,t}, h, c_i),
+\end{equation}
+where \(c_i\) is optional metadata such as industry group. The score is not interpreted as an exact price forecast. Its main purpose is to rank stocks on the same date.
+
+For each date and horizon, we compute the Spearman rank correlation between predicted scores and realized future returns:
+\begin{equation}
+\rho_{t,h} =
+\operatorname{Spearman}\left(
+\{s_{i,t,h}: i \in U_t\},
+\{y_{i,t,h}: i \in U_t\}
+\right).
+\end{equation}
+The main metric is date-mean RankIC:
+\begin{equation}
+\operatorname{RankIC}_h = \frac{1}{|\mathcal{T}_h|}
+\sum_{t \in \mathcal{T}_h} \rho_{t,h}.
+\end{equation}
+This metric is appropriate for stock selection because it measures relative ordering on the same date. It does not reward a model for using easier dates or different asset universes.
+
+For a non-finance reader, RankIC should be read as a ranking quality score rather than an accuracy. A random ranking has expectation close to zero; a negative value means the model tends to put future losers above future winners; a positive value means the predicted ordering agrees with the realized future-return ordering. Daily equity returns are extremely noisy, so the absolute value is less interpretable than the improvement over strong baselines under exactly the same dates and asset universe. We therefore report relative RankIC lift:
+\begin{equation}
+\operatorname{Lift}(A,B)
+=
+100 \times
+\frac{\operatorname{RankIC}(A)-\operatorname{RankIC}(B)}
+{|\operatorname{RankIC}(B)|+\epsilon}.
+\end{equation}
+This turns the benchmark from a standalone score report into a methodological comparison: which design choice improves ranking quality over Ridge, DLinear, a plain PatchTST model, a token-only diagnostic, or public Kronos direct transfer?
+
+\subsection{Layered Benchmark}
+
+The benchmark is designed to avoid comparing incompatible claims. The main benchmark is all-A 300 same-date RankIC: 300 A-share assets, 552 common test dates, about 299 assets per date, and horizons h5, h20, and h30. The data cutoff is fixed at 2026-06-05. The primary comparison is intentionally small: IC-MoE PatchTST is compared against retrained PatchTST, DLinear, Ridge K-line features, and public Kronos direct transfer where a matched transfer protocol is available.
+
+We add three supplementary checks. First, public Chronos and TimesFM checkpoints are evaluated on Monash Bitcoin forecasting to separate generic TSFM forecasting from A-share ranking; we also run a local IC-MoE PatchTST forecasting adapter on the same Bitcoin windows to test whether the final model family transfers to ordinary point forecasting. Second, a public Kronos h12 direct-transfer benchmark aligns Kronos-small/base with local h12 models on the same A-share windows. Third, investment-style audits check whether ranking signals survive top-k selection, transaction costs, turnover, and industry exposure.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Benchmark alignment. The paper does not compare raw leaderboard numbers across incompatible datasets; it maps each related work idea to a controlled local test.}
+\label{tab:benchmark-align}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Source & Original question & Typical metric & Local alignment in this paper \\
+\midrule
+TimesFM & Generic zero-shot forecasting & scaled MAE / MASE & Bitcoin public-checkpoint forecasting reference \\
+Chronos & Probabilistic tokenized forecasting & WQL / MASE & Bitcoin public-checkpoint forecasting reference; token diagnostic \\
+Kronos & Financial K-line foundation modeling & RankIC / price / vol / simulation & A-share h12 public-checkpoint direct transfer \\
+This work & Same-date A-share stock selection & cross-sectional RankIC & all-A 300 h5/h20/h30 ranking; Bitcoin adapter as transfer diagnostic \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Why This Benchmark Matters}
+
+The benchmark is intentionally stricter than a single leaderboard. Same-date comparison prevents a model from benefiting from easier calendar windows. Same-universe comparison prevents a model from being evaluated only on liquid or easy assets. Multi-horizon evaluation reveals that h5, h20, and h30 are different tasks: short horizons are noisier and often prefer smaller capacity, while medium and longer horizons can benefit from larger hidden dimensions. The supplementary checks limit overclaiming: a model with strong RankIC may still have poor WQL, weak volatility prediction, high turnover, or concentrated industry exposure.
+
+To reduce leakage risk, all reported test predictions are generated after chronological splitting, and samples whose future labels cross the test boundary are excluded from model selection. This matters because financial time-series experiments are easy to contaminate through overlapping labels, inconsistent calendars, or accidental use of future prices.
+
+\subsection{Financial Design Challenges}
+
+The benchmark also clarifies why a generic forecasting pipeline is not enough for this setting. First, future returns are weak and unstable labels: similar K-line patterns may imply different outcomes under different volatility, liquidity, or market regimes. This motivates a same-date ranking objective and a pairwise ranking loss rather than only next-value regression. Second, simple baselines are genuinely strong in financial data. Ridge K-line features, DLinear, and reversal factors already encode trend, reversal, volatility, and liquidity information, so a Transformer must improve over them under the same dates and asset universe. Third, industry information is useful but risky. A condition-aware model can appear strong by ranking broad sectors rather than individual instruments, and increasing the universe size under fixed compute can introduce additional regime and liquidity noise. These challenges motivate the design in Figure~\ref{fig:adapter}: one shared temporal backbone, a lightweight industry-conditioned residual, soft MoE expert scoring, and sector-neutral/scale audits.
+
+\section{Method}
+
+\subsection{Overview}
+
+IC-MoE PatchTST is designed around a shared-backbone principle. The PatchTST encoder learns common temporal patterns from OHLCV/K-line windows, while industry metadata enters only through a small residual shift and a soft mixture-of-experts scoring head. This keeps the model from fragmenting the data into isolated per-industry Transformers, but still lets the final score depend on industry context and prediction horizon.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{poster_design/approach_figures/approach_ic_moe_patchtst.png}
+\caption{IC-MoE PatchTST overview. The model is not a collection of separate industry Transformers. It is a shared TSFM backbone whose hidden representation is lightly shifted by industry metadata before soft MoE expert scoring.}
+\label{fig:adapter}
+\end{figure}
+
+\subsection{K-Line Sample Construction}
+
+Each training example is built from one stock and one decision date. Let
+\(O_{i,t},H_{i,t},L_{i,t},C_{i,t},V_{i,t}\) denote open, high, low, close, and volume.
+Instead of feeding raw prices, we use scale-stable K-line features:
+\begin{equation}
+\begin{aligned}
+r^C_{i,t} &= \log C_{i,t}-\log C_{i,t-1},\\
+r^O_{i,t} &= \log O_{i,t}-\log C_{i,t-1},\\
+r^H_{i,t} &= \log H_{i,t}-\log C_{i,t-1},\\
+r^L_{i,t} &= \log L_{i,t}-\log C_{i,t-1},\\
+r^V_{i,t} &= \log(1+V_{i,t})-\log(1+V_{i,t-1}).
+\end{aligned}
+\end{equation}
+Additional channels include rolling return, realized volatility, volume change, and price-range features.
+All continuous channels are normalized using training-split statistics only:
+\begin{equation}
+\tilde x_{i,t,c}=\frac{x_{i,t,c}-\mu^{\mathrm{train}}_c}{\sigma^{\mathrm{train}}_c+\epsilon}.
+\end{equation}
+For a lookback length \(L\), the model input is
+\begin{equation}
+X_{i,t}=[\tilde x_{i,t-L+1},\ldots,\tilde x_{i,t}]\in\mathbb{R}^{L\times C}.
+\end{equation}
+The supervised labels are multi-horizon future log returns:
+\begin{equation}
+y_{i,t,h}=\log C_{i,t+h}-\log C_{i,t},\qquad h\in\{5,20,30\}.
+\end{equation}
+Samples whose future window crosses the test boundary are removed from model selection. This chronological construction is important: the model sees only past K-lines and static metadata when producing the score for date \(t\).
+
+\subsection{Shared Patch Transformer Backbone}
+
+The strongest continuous baseline is PatchTST. For a channel \(m\), the length-\(L\) series is segmented into patches of size \(P\) and stride \(S\):
+\begin{equation}
+p_{i,t,m,j} = x_{i,t,m,\,jS:jS+P-1}.
+\end{equation}
+Each patch is projected into a hidden vector and passed through a shared Transformer encoder:
+\begin{equation}
+u_{i,t,m,j}=W_p p_{i,t,m,j}+e_j,
+\qquad
+z_{i,t,m,1:J}=\operatorname{Transformer}_{\theta}(u_{i,t,m,1:J}).
+\end{equation}
+Inside each Transformer block, self-attention is
+\begin{equation}
+\operatorname{Attn}(Q,K,V)
+=
+\operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V,
+\end{equation}
+with \(Q=zW_Q\), \(K=zW_K\), and \(V=zW_V\) \citep{vaswani2017attention}. The important adaptation is the output target: the backbone is not trained to reconstruct the next price point. It is trained to produce a representation useful for ranking stocks on the same date.
+
+The final temporal representation is pooled over patches and channels:
+\begin{equation}
+z_{i,t}=\operatorname{Pool}_{m,j}(z_{i,t,m,j}).
+\end{equation}
+Horizon-specific heads produce one score per horizon:
+\begin{equation}
+s_{i,t,h}^{(r)} = w_h^{\top}z_{i,t}^{(r)} + b_h,
+\end{equation}
+where \(r\) denotes a random seed or validation-selected member. Because RankIC is invariant to monotone transformations, raw prediction scales across seeds are not directly comparable. At inference time we therefore use a same-date centered-rank ensemble:
+\begin{equation}
+\bar s_{i,t,h}
+=
+\frac{1}{R}\sum_{r=1}^{R}
+\left(
+\operatorname{rank}_{i \in U_t}(s_{i,t,h}^{(r)})
+- \frac{|U_t|+1}{2}
+\right).
+\end{equation}
+This design reduces seed variance and matches the evaluation metric. Horizon-specific model members are selected on validation dates: h5 uses the lower-capacity member, while h20 and h30 use higher-capacity members when validation RankIC supports them.
+
+\subsection{Ranking-Oriented Training Loss}
+
+Ordinary MSE on future return is not sufficient because the downstream task is same-date ordering. The training objective therefore combines three supervised signals. The first is return magnitude:
+\begin{equation}
+\mathcal{L}_{\mathrm{ret}}
+=
+\frac{1}{|\mathcal{B}|H}\sum_{(i,t)\in\mathcal{B}}\sum_h
+\operatorname{Huber}(\hat y_{i,t,h}-y_{i,t,h}).
+\end{equation}
+The second is direction:
+\begin{equation}
+\mathcal{L}_{\mathrm{dir}}
+=
+-\frac{1}{|\mathcal{B}|H}\sum_{(i,t)\in\mathcal{B}}\sum_h
+\left[
+d_{i,t,h}\log \hat p_{i,t,h}
++(1-d_{i,t,h})\log(1-\hat p_{i,t,h})
+\right],
+\end{equation}
+where \(d_{i,t,h}=\mathbf{1}\{y_{i,t,h}>0\}\). The third is a same-date pairwise ranking loss:
+\begin{equation}
+\mathcal{L}_{\mathrm{pair}}
+=
+\frac{1}{|\mathcal{D}|}\sum_{t,h}\frac{1}{|\mathcal{P}_{t,h}|}
+\sum_{(i,j)\in\mathcal{P}_{t,h}}
+\log\left(1+\exp\left[
+-\gamma \operatorname{sgn}(y_{i,t,h}-y_{j,t,h})
+(s_{i,t,h}-s_{j,t,h})
+\right]\right),
+\end{equation}
+where \(\mathcal{P}_{t,h}\) contains sampled pairs from the same trading date. The full training objective is
+\begin{equation}
+\mathcal{L}
+=
+\lambda_{\mathrm{ret}}\mathcal{L}_{\mathrm{ret}}
++\lambda_{\mathrm{dir}}\mathcal{L}_{\mathrm{dir}}
++\lambda_{\mathrm{rank}}\mathcal{L}_{\mathrm{pair}}
++\lambda_{\mathrm{reg}}\|\theta\|_2^2.
+\end{equation}
+This is the key difference from generic TSFM forecasting: the loss contains a direct penalty for putting a future loser above a future winner on the same date.
+
+\subsection{Industry-Conditioned Soft MoE Adapter}
+
+The final model, IC-MoE PatchTST, adds an industry-conditioned Transformer-MoE adapter to a shared PatchTST backbone. The key component is a soft MoE scoring head: each stock and horizon receives a learned mixture over expert heads, rather than being assigned to one hard industry-specific model. Let \(z_{i,t}\) be the pooled hidden representation from the backbone. Each stock has an industry supergroup label \(c_i\), embedded as
+\begin{equation}
+e_i = E_c(c_i).
+\end{equation}
+A small adapter network produces a residual update:
+\begin{equation}
+a_i = W_2 \sigma(W_1 e_i + b_1) + b_2,
+\quad
+\tilde z_{i,t} = z_{i,t} + \alpha a_i,
+\end{equation}
+where \(\alpha\) is the adapter scale. In our final configuration \(\alpha=0.10\). The updated representation goes through a soft mixture-of-experts head, following the general idea that a shared representation can be routed through multiple specialized heads without fully separating the backbone \citep{shazeer2017moe}:
+\begin{equation}
+g_{i,t,h}
+=
+\operatorname{softmax}\left(
+\frac{W_g[\tilde z_{i,t}; e_i; e_h]}{\tau}
+\right),
+\end{equation}
+\begin{equation}
+s_{i,t,h}
+=
+\sum_{k=1}^{K} g_{i,t,h,k}
+\left(w_{k,h}^{\top}\tilde z_{i,t}+b_{k,h}\right).
+\end{equation}
+Here \(e_h\) is a horizon embedding and \(K\) is the number of expert heads. Unlike a hard per-industry model, this design shares almost all parameters across the market and uses industry only as a conditioning signal. This matters under limited compute: each individual industry has too little data to train a separate Transformer reliably, but industry regimes are still meaningful enough to condition the hidden space.
+
+The IC-MoE head uses the same return, direction, and pairwise ranking losses defined above, with an additional gate regularizer:
+\begin{equation}
+\mathcal{L}_{\mathrm{MoE}}
+=
+\mathcal{L}_{\mathrm{ret}}
++\mathcal{L}_{\mathrm{dir}}
++\mathcal{L}_{\mathrm{pair}}
++\lambda_{\mathrm{bal}}\mathcal{L}_{\mathrm{gate}}.
+\end{equation}
+The regularizer keeps the average route distribution from collapsing to a single expert:
+\begin{equation}
+\mathcal{L}_{\mathrm{gate}}
+=
+\frac{1}{H}\sum_h\sum_{k=1}^K
+\left(
+\frac{1}{|\mathcal{B}|}\sum_{(i,t)\in\mathcal{B}}g_{i,t,h,k}
+-\frac{1}{K}
+\right)^2 .
+\end{equation}
+This regularizer is intentionally weak. Stronger industry route priors made the gate more interpretable but reduced RankIC. The final claim is therefore conservative and specific: the useful component is the condition-to-hidden residual shift plus soft MoE expert scoring, not a manually forced industry router.
+
+\subsection{Implementation Pointers}
+
+The submitted code follows the same naming. The backbone and IC-MoE heads are implemented in \path{src/tsfm_finance/models/finlite.py} as \texttt{FinancialPatchTST} and \texttt{FinancialPatchTSTMoE}; the training entry point is \path{scripts/train_p51_financial_patch_transformer.py}; industry labels are built by \path{scripts/build_p84_condition_labels.py}; and the Monash Bitcoin transfer diagnostic is reproduced by \path{scripts/run_monash_bitcoin_ic_moe_patchtst_eval.py}. Token probes, scale diagnostics, and investment audits are supporting analysis scripts rather than separate proposed models.
+
+\subsection{Finance-Aware Scoring and Guards}
+
+RankIC alone is insufficient because a finance model can look strong by concentrating in one industry. We therefore evaluate sector-neutral scores by ranking inside each industry:
+\begin{equation}
+s^{\mathrm{SN}}_{i,t,h}
+=
+\operatorname{rank}_{j \in U_t, c_j=c_i}(s_{j,t,h})
+- \operatorname{mean}_{j \in U_t, c_j=c_i}
+\operatorname{rank}(s_{j,t,h}).
+\end{equation}
+We also audit top-k and long-short selections with transaction costs, turnover, drawdown, and industry caps. These guards are post-hoc checks of saved model predictions, not hidden training objectives.
+
+\section{Experiments}
+
+\subsection{Setup and External Baselines}
+
+All experiments use daily Chinese A-share OHLCV/K-line data with a fixed cutoff of 2026-06-05. The main benchmark is all-A 300 cross-sectional ranking: 300 assets, 552 common test dates, approximately 299 assets per date, and horizons \(h\in\{5,20,30\}\). Samples are split chronologically into train, validation, and test; hyperparameters and horizon selectors are chosen on validation dates only. Every table reports locked test predictions, and every RankIC is recomputed from saved \((\mathrm{date},\mathrm{symbol},s_{i,t,h},y_{i,t,h})\) files.
+
+The comparison is designed around published model families rather than a long private ablation table. DLinear and PatchTST are retrained under the same A-share protocol because their architectures are fully reproducible. Kronos is treated in two protocols: Kronos-small is reported as a retrained same-task baseline on the h5/h20/h30 A-share benchmark, while public Kronos-small/base checkpoints are also reported on a same-window A-share \(h=12\) transfer reference. Chronos and TimesFM are evaluated on Monash Bitcoin forecasting because their public checkpoints are generic forecasters rather than native A-share ranking models. We additionally convert the proposed PatchTST-MoE family into a local Bitcoin point-forecasting adapter, trained only on each evaluation context and calibrated by an inner validation segment. This avoids the misleading claim that incompatible leaderboards are directly comparable.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{External baseline protocol. ``Retrained'' uses the same A-share features, dates, labels, and RankIC metric as IC-MoE PatchTST; ``direct transfer'' uses released checkpoints without A-share fine-tuning.}
+\label{tab:external-baselines-compact}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Model family & Source idea & Local protocol & Valid claim \\
+\midrule
+DLinear \citep{zeng2023dlinear} & strong linear time-series baseline & retrained A-share h5/h20/h30 RankIC & same-task architecture comparison \\
+PatchTST \citep{nie2023patchtst} & patched Transformer forecasting & retrained A-share h5/h20/h30 RankIC & strongest non-adapter TSFM baseline \\
+Kronos \citep{shi2025kronos} & financial K-line foundation model & retrained h5/h20/h30; public h12 transfer & same-task baseline plus transfer diagnostic \\
+Chronos \citep{ansari2024chronos} & tokenized probabilistic TSFM & public Bitcoin forecasting checkpoint & generic forecasting reference \\
+TimesFM \citep{das2024timesfm} & patched zero-shot TSFM & public Bitcoin forecasting checkpoint & generic forecasting reference \\
+IC-MoE PatchTST adapter & proposed model family & local Bitcoin context adaptation & transfer diagnostic, not main ranking claim \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Main A-Share Ranking Results}
+
+Table~\ref{tab:main-results-compact} reports the primary same-task A-share ranking benchmark. There is only one proposed model in the table: IC-MoE PatchTST. IC-MoE PatchTST improves the strongest non-adapter PatchTST baseline by 5.9\%, 14.8\%, and 11.5\% on h5, h20, and h30, giving an 11.1\% macro RankIC lift. Against DLinear, the macro lift is 32.4\%; against Ridge K-line features, it is 28.5\%. We also include a retrained same-task Kronos-small row on the same h5/h20/h30 benchmark, reported as a baseline rather than part of the proposed model.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Main same-task A-share RankIC results on all-A 300. h5/h20/h30 are evaluated on the same dates, features, and future-return labels. Higher is better.}
+\label{tab:main-results-compact}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrl}
+\toprule
+Model & Protocol & h5 & h20 & h30 & Summary \\
+\midrule
+Kronos-small & retrained same-task & 0.047486 & 0.074934 & 0.079863 & macro 0.067428 \\
+DLinear & retrained same-task & 0.097202 & 0.108891 & 0.115999 & macro 0.107364 \\
+Ridge K-line & retrained same-task & 0.099169 & 0.118418 & 0.114400 & macro 0.110662 \\
+Best PatchTST & retrained same-task & 0.110129 & 0.134906 & 0.139007 & macro 0.128014 \\
+\textbf{IC-MoE PatchTST} & proposed same-task & \textbf{0.116639} & \textbf{0.154924} & \textbf{0.154933} & \textbf{macro 0.142165} \\
+IC-MoE PatchTST, sector-neutral & audit of proposed model & 0.111541 & 0.148177 & 0.147993 & retains 95.6\% raw signal \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=0.92\textwidth,
+    height=0.30\textwidth,
+    ymin=0.08,
+    ymax=0.165,
+    bar width=8pt,
+    symbolic x coords={h5,h20,h30},
+    xtick=data,
+    ytick={0.08,0.10,0.12,0.14,0.16},
+    yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+    scaled y ticks=false,
+    ylabel={Mean RankIC},
+    xlabel={Prediction horizon},
+    legend style={at={(0.5,1.03)},anchor=south,legend columns=3,draw=none,font=\small},
+    ymajorgrids=true,
+    grid style={paperGray!20},
+    enlarge x limits=0.25,
+]
+\addplot+[fill=paperBlue!28,draw=paperBlue] coordinates {(h5,0.110129) (h20,0.134906) (h30,0.139007)};
+\addplot+[fill=paperRed!28,draw=paperRed] coordinates {(h5,0.116639) (h20,0.154924) (h30,0.154933)};
+\addplot+[fill=paperGreen!28,draw=paperGreen] coordinates {(h5,0.111541) (h20,0.148177) (h30,0.147993)};
+\legend{Best PatchTST, IC-MoE raw, IC-MoE sector-neutral}
+\end{axis}
+\end{tikzpicture}
+\caption{Main ranking comparison. IC-MoE PatchTST improves the best retrained PatchTST baseline while retaining most of the signal after sector-neutral scoring.}
+\label{fig:rankic-bars}
+\end{figure}
+
+The sector-neutral row tests whether IC-MoE PatchTST is merely ranking broad sectors. We neutralize scores within industry groups before recomputing RankIC. The retained signal is 95.6\% on average, so the improvement is not only a broad industry bet. This also explains why the final model is not a collection of independent per-industry Transformers: the data are shared through one backbone, and industry information only shifts the hidden representation and expert mixture.
+
+\subsection{Public Checkpoint Transfer}
+
+Kronos is the closest published financial TSFM to this work. Table~\ref{tab:kronos-h12-compact} reports a separate A-share \(h=12\) same-window reference, rather than mixing h12 into the main h5/h20/h30 benchmark. We include a newly trained h12 IC-MoE PatchTST row to connect this reference window with the final model family. Public Kronos-small/base checkpoints have positive direct-transfer RankIC, but in this local A-share setting they are below local task-specific adaptation and several simple/retrained h12 baselines. This does not mean that IC-MoE PatchTST beats the full Kronos training system; it means that direct checkpoint transfer is weaker than local task/domain adaptation for this benchmark.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{A-share h12 same-window reference. This table is separate from the main h5/h20/h30 benchmark. Higher RankIC is better.}
+\label{tab:kronos-h12-compact}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Model & Protocol & h12 RankIC & Interpretation \\
+\midrule
+\textbf{IC-MoE PatchTST} & retrained same-task h12 & \textbf{0.107916} & local h12 adaptation of the final model family \\
+reversal\_40 factor & simple h12 reference & 0.081169 & strongest simple h12 reference \\
+Ridge K-line & retrained h12 baseline & 0.065556 & local K-line baseline \\
+DLinear & retrained h12 baseline & 0.060017 & local linear time-series baseline \\
+Kronos-small & public checkpoint transfer & 0.057195 & positive transfer; below local h12 baselines \\
+Best PatchTST & retrained h12 baseline & 0.056216 & local Transformer h12 reference \\
+Kronos-base & public checkpoint transfer & 0.052138 & positive transfer; below Kronos-small here \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+We also evaluate Bitcoin forecasting, where the task is scaled-MAE point forecasting rather than A-share RankIC. The result is useful precisely because it is not automatically favorable to the proposed ranking model. On the full 18-series Monash Bitcoin slice, Chronos-t5-small is the strongest public checkpoint, reaching 0.9053 scaled MAE. A local IC-MoE PatchTST forecasting adapter is close to random walk after validation shrinkage, but its raw residual head is worse; this shows that the final A-share ranking model should not be advertised as a universal point forecaster. On the BTC price-only slice, however, our lightweight residual-adaptation branch is strong: it reaches 0.9549 scaled MAE, improving over random walk by 4.5\% and over Chronos-t5-tiny by 12.8\%. The Bitcoin study therefore supports a more precise claim: finance-specific validation and residual adaptation can help, but the main IC-MoE contribution remains the A-share ranking benchmark.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Monash Bitcoin forecasting diagnostics. Lower scaled MAE is better; values below 1.0 beat random walk. The all-18 rows use common h30 windows; the price-only rows isolate the BTC price series.}
+\label{tab:bitcoin-compact}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrl}
+\toprule
+Scope & Model & Windows & Scaled MAE & Interpretation \\
+\midrule
+all 18 series & Chronos-t5-small & 69 & \textbf{0.9053} & strongest public checkpoint on this generic forecasting task \\
+all 18 series & Random walk & 69 & 1.0000 & naive baseline \\
+all 18 series & IC-MoE PatchTST local adapter & 69 & 1.0119 & close to random walk after validation shrinkage \\
+all 18 series & TimesFM-1.0-200M & 69 & 1.0722 & weaker than random walk on this slice \\
+BTC price only & FinLite residual adapter & 4 & \textbf{0.9549} & 4.5\% better than random walk; 12.8\% better than Chronos-tiny \\
+BTC price only & IC-MoE PatchTST local adapter & 4 & 1.0000 & validation shrinkage rejects unstable residuals \\
+BTC price only & Chronos-t5-tiny & 4 & 1.0947 & weaker than random walk on this price slice \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Diagnostics and Claim Boundaries}
+
+Three diagnostic findings help define the scope of the result. First, objective alignment matters more than copying a foundation-model interface. A pure Kronos-style token language-model probe reaches only about 0.038 macro RankIC, while adding return-aware ranking heads more than doubles the token representation. The Bitcoin check tells the same story from the other direction: the IC-MoE PatchTST ranking model does not automatically dominate Monash point forecasting, whereas a small residual adapter with inner validation improves the BTC price-only slice. These results support Chronos/Kronos-style representation learning, but they also show that next-token cross-entropy, price-channel MAE, and same-date stock ranking are different objectives.
+
+Second, parameter size and data scale are different questions. Increasing PatchTST width helps h20/h30 more than h5, but IC-MoE PatchTST adds only a small number of parameters over a no-condition MoE head. Its gain is therefore better explained by financial conditioning than by raw parameter count. Expanding the universe from 300 to 1000 assets under the same fixed-compute adapter setting decreases macro RankIC; this is a negative scale result, not evidence that larger data is bad in general. It suggests that larger universes require stronger liquidity filters, industry calibration, and rolling validation.
+
+Third, investment-style numbers are treated as audits rather than live-trading claims. Saved scores are converted into top-k and long-short portfolios with transaction costs, turnover, drawdown, and industry caps. The purpose is to check whether RankIC has economic meaning and whether top selections become over-concentrated, not to recommend trades. These boundaries are important because a useful financial TSFM study should state both where the model improves and where the evidence remains insufficient: IC-MoE PatchTST is strong on A-share ranking, the residual-adaptation branch is promising on BTC price forecasting, and public Chronos remains stronger on the full heterogeneous Monash Bitcoin forecasting set.
+
+\section{Conclusion}
+
+This work studies financial TSFM adaptation for A-share cross-sectional return ranking under limited compute. The central lesson is that model architecture, benchmark design, and financial evaluation must be aligned. A generic forecasting score, a token language-model loss, a price-channel MAE, and a stock-selection RankIC are different questions. Under a unified all-A 300 same-date benchmark, IC-MoE PatchTST improves macro RankIC by 11.1\% over the strongest retrained PatchTST baseline, 32.4\% over DLinear, and 28.5\% over Ridge K-line features. It also retains about 95.6\% of its raw signal after sector-neutral scoring. The supplementary Bitcoin experiments add nuance: residual adaptation improves the BTC price-only forecasting slice, while public Chronos remains the stronger full Monash Bitcoin forecaster. The evidence is intentionally bounded: public Kronos transfer is tested on matched h12 windows, token language-model probes are treated as diagnostics rather than final models, scale stress tests are reported even when negative, and industry exposure is audited.
+
+Future work should focus less on raw model size and more on better conditioning and validation. A natural next step is to train a larger but still shared Transformer with industry-conditioned adapters, purged rolling validation, per-industry calibration, and stronger probabilistic heads. This would connect the method more closely to the foundation-model philosophy while preserving the finance-specific rigor established by the benchmark.
+
+\section*{Acknowledgements}
+
+This work uses public research ideas from TimesFM, Chronos, Kronos, PatchTST, DLinear, Monash forecasting benchmarks, and Qlib-style quantitative evaluation. The experiments are for academic study only and should not be interpreted as investment advice.
+
+\bibliographystyle{plainnat}
+\bibliography{ref}
+
+\end{document}

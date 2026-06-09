@@ -1,0 +1,118 @@
+symbol,name,region,theme,baskets
+AAPL,Apple,us_equity,us_large_cap,us_mega_cap;global_stock
+MSFT,Microsoft,us_equity,us_large_cap,us_mega_cap;global_stock
+NVDA,NVIDIA,us_equity,ai_chip;us_mega_cap;global_stock
+GOOGL,Alphabet,us_equity,us_large_cap,us_mega_cap;global_stock
+AMZN,Amazon,us_equity,us_large_cap,us_mega_cap;global_stock
+META,Meta,us_equity,us_large_cap,us_mega_cap;global_stock
+TSLA,Tesla,us_equity,ev_ai,us_mega_cap;global_stock
+JPM,JPMorgan Chase,us_equity,banking,us_mega_cap;global_stock
+XOM,Exxon Mobil,us_equity,energy,us_mega_cap;global_stock
+UNH,UnitedHealth,us_equity,healthcare,us_mega_cap;global_stock
+BTC-USD,Bitcoin,crypto,crypto,crypto
+ETH-USD,Ethereum,crypto,crypto,crypto
+600519.SS,贵州茅台,china_equity,consumer,china_broad;china_broad_ai
+601318.SS,中国平安,china_equity,insurance,china_broad;china_broad_ai
+600036.SS,招商银行,china_equity,banking,china_broad;china_broad_ai
+600276.SS,恒瑞医药,china_equity,healthcare,china_broad;china_broad_ai
+600030.SS,中信证券,china_equity,securities,china_broad;china_broad_ai
+600900.SS,长江电力,china_equity,utility,china_broad;china_broad_ai
+000858.SZ,五粮液,china_equity,consumer,china_broad;china_broad_ai
+000333.SZ,美的集团,china_equity,manufacturing,china_broad;china_broad_ai
+002415.SZ,海康威视,china_equity,computer_vision,china_broad;china_ai_tech_core;china_broad_ai
+300750.SZ,宁德时代,china_equity,ev_battery,china_broad;china_broad_ai
+002230.SZ,科大讯飞,china_equity,ai_application,china_ai_tech_core;china_broad_ai;personal_watchlist;personal_watchlist_stock;personal_ai_stock
+688256.SS,寒武纪,china_equity,ai_chip,china_ai_tech_core;china_broad_ai
+300308.SZ,中际旭创,china_equity,ai_optical_module,china_ai_tech_core;china_broad_ai
+300502.SZ,新易盛,china_equity,ai_optical_module,china_ai_tech_core;china_broad_ai
+300394.SZ,天孚通信,china_equity,optical_communication,china_ai_tech_core;china_broad_ai
+000977.SZ,浪潮信息,china_equity,ai_server,china_ai_tech_core;china_broad_ai
+601138.SS,工业富联,china_equity,ai_server,china_ai_tech_core;china_broad_ai
+688041.SS,海光信息,china_equity,ai_compute_chip,china_ai_tech_core;china_broad_ai
+688981.SS,中芯国际,china_equity,semiconductor_foundry,china_ai_tech_core;china_broad_ai
+688111.SS,金山办公,china_equity,ai_software,china_ai_tech_core;china_broad_ai
+300496.SZ,中科创达,china_equity,edge_ai,china_ai_tech_core;china_broad_ai
+603019.SS,中科曙光,china_equity,ai_server,china_ai_tech_extended
+688008.SS,澜起科技,china_equity,ai_memory_interface,china_ai_tech_extended
+688012.SS,中微公司,china_equity,semiconductor_equipment,china_ai_tech_extended
+002049.SZ,紫光国微,china_equity,semiconductor_chip,china_ai_tech_extended
+002371.SZ,北方华创,china_equity,semiconductor_equipment,china_ai_tech_extended
+300782.SZ,卓胜微,china_equity,semiconductor_rf,china_ai_tech_extended
+688126.SS,沪硅产业,china_equity,semiconductor_material,china_ai_tech_extended
+688396.SS,华润微,china_equity,power_semiconductor,china_ai_tech_extended
+300033.SZ,同花顺,china_equity,ai_fintech,china_ai_tech_extended
+300418.SZ,昆仑万维,china_equity,ai_application,china_ai_tech_extended
+300624.SZ,万兴科技,china_equity,ai_software,china_ai_tech_extended
+002236.SZ,大华股份,china_equity,computer_vision,china_ai_tech_extended
+600729.SS,重庆百货,china_equity,consumer_retail,personal_watchlist;personal_watchlist_stock
+600727.SS,鲁北化工,china_equity,chemical_material,personal_watchlist;personal_watchlist_stock
+002042.SZ,华孚时尚,china_equity,textile_consumer,personal_watchlist;personal_watchlist_stock
+603297.SS,永新光学,china_equity,optics,personal_watchlist;personal_watchlist_stock
+600029.SS,南方航空,china_equity,airline,personal_watchlist;personal_watchlist_stock
+562660.SS,华夏中证2000ETF,china_etf,small_cap_etf,personal_watchlist;personal_watchlist_etf
+601728.SS,中国电信,china_equity,telecom_cloud,personal_watchlist;personal_watchlist_stock
+000788.SZ,北大医药,china_equity,healthcare,personal_watchlist;personal_watchlist_stock
+001258.SZ,立新能源,china_equity,new_energy_utility,personal_watchlist;personal_watchlist_stock
+512400.SS,南方中证申万有色金属ETF,china_etf,nonferrous_metals_etf,personal_watchlist;personal_watchlist_etf
+513330.SS,华夏恒生互联网科技业ETF,china_etf,hk_internet_etf,personal_watchlist;personal_watchlist_etf
+000002.SZ,万科A,china_equity,real_estate,personal_watchlist;personal_watchlist_stock
+588760.SS,广发上证科创板人工智能ETF,china_etf,star_ai_etf,personal_watchlist;personal_watchlist_etf;personal_ai_etf
+516020.SS,华宝中证细分化工产业主题ETF,china_etf,chemical_etf,personal_watchlist;personal_watchlist_etf
+560860.SS,万家中证工业有色金属主题ETF,china_etf,industrial_nonferrous_etf,personal_watchlist;personal_watchlist_etf
+512170.SS,华宝中证医疗ETF,china_etf,medical_etf,personal_watchlist;personal_watchlist_etf
+510300.SS,华泰柏瑞沪深300ETF,china_etf,csi300_etf,personal_watchlist;personal_watchlist_etf;china_benchmark_etf
+588000.SS,华夏上证科创板50ETF,china_etf,star50_etf,personal_watchlist;personal_watchlist_etf;china_tech_etf
+159929.SZ,汇添富中证医药卫生ETF,china_etf,healthcare_etf,personal_watchlist;personal_watchlist_etf
+000100.SZ,TCL科技,china_equity,display_panel,personal_watchlist;personal_watchlist_stock
+000725.SZ,京东方A,china_equity,display_panel,personal_watchlist;personal_watchlist_stock
+159527.SZ,广发中证云计算与大数据ETF,china_etf,cloud_big_data_etf,personal_watchlist;personal_watchlist_etf;personal_ai_etf
+000062.SZ,深圳华强,china_equity,electronics_distribution,personal_watchlist;personal_watchlist_stock
+159300.SZ,富国沪深300ETF,china_etf,csi300_etf,personal_watchlist;personal_watchlist_etf;china_benchmark_etf
+560090.SS,汇添富中证全指证券公司ETF,china_etf,securities_etf,personal_watchlist;personal_watchlist_etf
+513060.SS,博时恒生医疗保健ETF,china_etf,hk_healthcare_etf,personal_watchlist;personal_watchlist_etf
+562010.SS,华宝中证绿色能源ETF,china_etf,green_energy_etf,personal_watchlist;personal_watchlist_etf
+516800.SS,华宝中证智能制造ETF,china_etf,intelligent_manufacturing_etf,personal_watchlist;personal_watchlist_etf;personal_ai_etf
+159273.SZ,汇添富中证云计算ETF,china_etf,cloud_computing_etf,personal_watchlist;personal_watchlist_etf;personal_ai_etf
+159227.SZ,华夏国证航天航空ETF,china_etf,aerospace_etf,personal_watchlist;personal_watchlist_etf
+000620.SZ,新华联,china_equity,real_estate,personal_watchlist;personal_watchlist_stock
+000592.SZ,平潭发展,china_equity,forestry_regional_development,personal_watchlist;personal_watchlist_stock
+512880.SS,国泰中证全指证券公司ETF,china_etf,securities_etf,personal_watchlist;personal_watchlist_etf
+000901.SZ,航天科技,china_equity,aerospace,personal_watchlist;personal_watchlist_stock
+159660.SZ,汇添富纳斯达克100ETF,china_etf,nasdaq100_etf,personal_watchlist;personal_watchlist_etf;global_tech_etf
+518680.SS,富国上海金ETF,china_etf,gold_etf,personal_watchlist;personal_watchlist_etf
+510210.SS,富国上证综指ETF,china_etf,shanghai_composite_etf,personal_watchlist;personal_watchlist_etf;china_benchmark_etf
+159350.SZ,富国深证50ETF,china_etf,szse50_etf,personal_watchlist;personal_watchlist_etf
+159740.SZ,大成恒生科技ETF,china_etf,hk_tech_etf,personal_watchlist;personal_watchlist_etf;global_tech_etf
+159755.SZ,广发国证新能源车电池ETF,china_etf,ev_battery_etf,personal_watchlist;personal_watchlist_etf
+159869.SZ,华夏中证动漫游戏ETF,china_etf,game_etf,personal_watchlist;personal_watchlist_etf
+588080.SS,易方达上证科创板50ETF,china_etf,star50_etf,personal_watchlist;personal_watchlist_etf;china_tech_etf
+159915.SZ,易方达创业板ETF,china_etf,chinext_etf,personal_watchlist;personal_watchlist_etf;china_tech_etf
+159309.SZ,汇添富中证油气资源ETF,china_etf,oil_gas_etf,personal_watchlist;personal_watchlist_etf
+159770.SZ,天弘中证机器人ETF,china_etf,robotics_etf,personal_watchlist;personal_watchlist_etf;personal_ai_etf
+601939.SS,建设银行,china_equity,banking,personal_watchlist;personal_watchlist_stock
+159713.SZ,富国中证稀土产业ETF,china_etf,rare_earth_etf,personal_watchlist;personal_watchlist_etf
+512710.SS,富国中证军工龙头ETF,china_etf,military_leader_etf,personal_watchlist;personal_watchlist_etf
+159813.SZ,鹏华国证半导体芯片ETF,china_etf,semiconductor_chip_etf,personal_watchlist;personal_watchlist_etf;personal_ai_etf
+159325.SZ,南方中证半导体产业ETF,china_etf,semiconductor_etf,personal_watchlist;personal_watchlist_etf;personal_ai_etf
+515880.SS,国泰中证全指通信设备ETF,china_etf,communication_equipment_etf,personal_watchlist;personal_watchlist_etf;personal_ai_etf
+512050.SS,华夏中证A500ETF,china_etf,csi_a500_etf,personal_watchlist;personal_watchlist_etf;china_benchmark_etf
+563220.SS,富国中证A500ETF,china_etf,csi_a500_etf,personal_watchlist;personal_watchlist_etf;china_benchmark_etf
+886044,886044待确认,china_index,unresolved,personal_watchlist_unresolved
+SPY,SPDR S&P 500 ETF Trust,us_etf,us_broad_beta_etf,us_etf_theme;us_etf_broad
+QQQ,Invesco QQQ Trust,us_etf,us_nasdaq100_etf,us_etf_theme;us_etf_growth;us_etf_tech
+XLK,Technology Select Sector SPDR Fund,us_etf,us_technology_sector_etf,us_etf_theme;us_etf_tech
+SOXX,iShares Semiconductor ETF,us_etf,us_semiconductor_etf,us_etf_theme;us_etf_tech;us_etf_ai
+SMH,VanEck Semiconductor ETF,us_etf,us_semiconductor_etf,us_etf_theme;us_etf_tech;us_etf_ai
+XLF,Financial Select Sector SPDR Fund,us_etf,us_financials_sector_etf,us_etf_theme;us_etf_sector
+XLV,Health Care Select Sector SPDR Fund,us_etf,us_healthcare_sector_etf,us_etf_theme;us_etf_sector
+XLE,Energy Select Sector SPDR Fund,us_etf,us_energy_sector_etf,us_etf_theme;us_etf_sector
+XLI,Industrial Select Sector SPDR Fund,us_etf,us_industrials_sector_etf,us_etf_theme;us_etf_sector
+XLY,Consumer Discretionary Select Sector SPDR Fund,us_etf,us_consumer_discretionary_sector_etf,us_etf_theme;us_etf_sector
+XLP,Consumer Staples Select Sector SPDR Fund,us_etf,us_consumer_staples_sector_etf,us_etf_theme;us_etf_sector
+XLU,Utilities Select Sector SPDR Fund,us_etf,us_utilities_sector_etf,us_etf_theme;us_etf_sector
+GLD,SPDR Gold Shares,us_etf,us_gold_etf,us_etf_theme;us_etf_defensive
+TLT,iShares 20+ Year Treasury Bond ETF,us_etf,us_treasury_bond_etf,us_etf_theme;us_etf_defensive
+IWM,iShares Russell 2000 ETF,us_etf,us_small_cap_etf,us_etf_theme;us_etf_broad
+ARKK,ARK Innovation ETF,us_etf,us_innovation_growth_etf,us_etf_theme;us_etf_growth;us_etf_ai
+BOTZ,Global X Robotics & Artificial Intelligence ETF,us_etf,us_robotics_ai_etf,us_etf_theme;us_etf_ai
+AIQ,Global X Artificial Intelligence & Technology ETF,us_etf,us_ai_technology_etf,us_etf_theme;us_etf_ai

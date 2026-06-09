@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>P87-P94 Transformer-MoE 主创新展示</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17212b;
+      --muted: #5f6e7a;
+      --line: #d8e0e8;
+      --panel: #f6f8fb;
+      --good: #12715f;
+      --warn: #a15b15;
+      --bad: #9b3131;
+      --blue: #235b8f;
+      --accent: #0f766e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+    main {
+      width: min(1180px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 26px 0 42px;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding: 8px 0 18px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      line-height: 1.16;
+      letter-spacing: 0;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+    p {
+      color: var(--muted);
+      line-height: 1.65;
+      margin: 0;
+    }
+    .subtitle { max-width: 940px; }
+    .band {
+      border-top: 1px solid var(--line);
+      padding: 20px 0;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+    .metric {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 14px;
+      min-height: 112px;
+    }
+    .metric-title {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .metric-value {
+      font-size: 27px;
+      line-height: 1.1;
+      font-weight: 760;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 8px;
+    }
+    .metric-label {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .positive .metric-value { color: var(--good); }
+    .negative .metric-value { color: var(--bad); }
+    .pending .metric-value { color: var(--warn); }
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      align-items: stretch;
+    }
+    .flow-step {
+      border: 1px solid var(--line);
+      padding: 12px;
+      background: #fff;
+      min-height: 118px;
+    }
+    .flow-step b { display: block; margin-bottom: 7px; font-size: 14px; }
+    .flow-step span { display: block; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .bars { display: grid; gap: 8px; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 210px 1fr 82px 260px;
+      gap: 10px;
+      align-items: center;
+      font-size: 13px;
+    }
+    .bar-label { font-weight: 700; }
+    .bar-track {
+      height: 14px;
+      background: #e7edf3;
+      border: 1px solid #cfd9e3;
+      overflow: hidden;
+    }
+    .bar-track span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #2f7d72, #6fb2a6);
+    }
+    .bar-row.warn .bar-track span { background: linear-gradient(90deg, #b86d28, #d9a15e); }
+    .bar-row.bad .bar-track span { background: linear-gradient(90deg, #9b3b3b, #c07171); }
+    .bar-value {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 720;
+    }
+    .bar-note {
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 13px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 9px 8px;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    th { background: #edf3f7; color: #26323d; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: #f3faf8;
+      padding: 13px 14px;
+      color: #28453f;
+      line-height: 1.6;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .metrics, .flow, .grid2 { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 1fr; gap: 5px; }
+      .bar-value { text-align: left; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Transformer-MoE：从普通行业 gate 到可解释行业专家 prior</h1>
+    <p class="subtitle">这页把 MoE 主线讲成一个科学故事：先有 P85 的小规模正证据，再用 P86 放大审计发现普通 gate 不稳，P87/P88 强先验暴露 gate collapse，然后转向 P89/P90/P91 的弱先验软路由，用 P92 检验行业信息是否能直接修正 Transformer hidden representation，并用 P93/P94 分别给 P91/P92 补第三个 seed。</p>
+  </header>
+
+  <section class="band">
+    <div class="metrics">
+      
+      <section class="metric positive">
+        <div class="metric-title">P85 coarse industry_l1</div>
+        <div class="metric-value">0.1294</div>
+        <div class="metric-label">scale=300 三 seed macro RankIC；相对 P83/P84 mean 为正</div>
+      </section>
+    
+      
+      <section class="metric negative">
+        <div class="metric-title">P86 scale=1000</div>
+        <div class="metric-value">0.1090</div>
+        <div class="metric-label">seed7/42 mean；放大后普通 coarse gate 稳健性不足</div>
+      </section>
+    
+      
+      <section class="metric negative">
+        <div class="metric-title">P87 official mean</div>
+        <div class="metric-value">0.1187</div>
+        <div class="metric-label">三 seed 低于 P83/P84/P85；强 route-prior 过硬</div>
+      </section>
+    
+      
+      <section class="metric negative">
+        <div class="metric-title">P87 gate entropy</div>
+        <div class="metric-value">0.004</div>
+        <div class="metric-label">official gate entropy 接近 0，专家化但预测下降</div>
+      </section>
+    
+      
+      <section class="metric negative">
+        <div class="metric-title">P88 official mean</div>
+        <div class="metric-value">0.1161</div>
+        <div class="metric-label">balanced route-prior 三 seed 仍为负增益，gate 仍接近硬路由</div>
+      </section>
+    
+      
+      <section class="metric negative">
+        <div class="metric-title">P89 weak-prior mean</div>
+        <div class="metric-value">0.1250</div>
+        <div class="metric-label">三 seed 救回 hard collapse，但均值仍低于 P85 coarse l1</div>
+      </section>
+    
+      
+      <section class="metric negative">
+        <div class="metric-title">P90 entropy floor</div>
+        <div class="metric-value">0.1250</div>
+        <div class="metric-label">三 seed 几乎复现 P89；低 floor 是 safety guard 负消融</div>
+      </section>
+    
+      
+      <section class="metric warn">
+        <div class="metric-title">P91 prior0p002</div>
+        <div class="metric-value">0.1268</div>
+        <div class="metric-label">两 seed mixed-positive；P93 seed2026 低于 P85</div>
+      </section>
+    
+      
+      <section class="metric positive">
+        <div class="metric-title">P92 hidden adapter</div>
+        <div class="metric-value">0.1305</div>
+        <div class="metric-label">三 seed 已超过同 seed P83/P84/P85，当前主卖点</div>
+      </section>
+    
+      
+      <section class="metric warn">
+        <div class="metric-title">P93 third seed</div>
+        <div class="metric-value">0.1294</div>
+        <div class="metric-label">P91 prior=0.002 的 seed2026 确认，低于 P85</div>
+      </section>
+    
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>模型工作流</h2>
+    <div class="flow">
+      <div class="flow-step"><b>P60 checkpoint</b><span>从已训练 PatchTST 初始化共享 K 线 Transformer backbone。</span></div>
+      <div class="flow-step"><b>行业标签</b><span>A 股来自 baostock 行业，ETF/主题资产用规则兜底，不使用未来收益。</span></div>
+      <div class="flow-step"><b>Soft MoE gate</b><span>hidden + industry embedding 产生 6 个 expert 权重。</span></div>
+      <div class="flow-step"><b>P87 prior</b><span>24 类 industry_l1 合并成 6 个 expert prior，弱监督 gate。</span></div>
+      <div class="flow-step"><b>P88 balance</b><span>对 route-prior CE 加类别权重，审计样本不均衡偏置。</span></div>
+      <div class="flow-step"><b>P89 weak prior</b><span>降低 route-prior 权重，检查专家化能否不牺牲 RankIC。</span></div>
+      <div class="flow-step"><b>P90 entropy floor</b><span>限制 gate 过度确定化，让行业偏好保持为软路由。</span></div>
+      <div class="flow-step"><b>P91 sweep</b><span>扫描更弱 route-prior 和 no-balance，定位 seed 不稳定来源。</span></div>
+      <div class="flow-step"><b>P92 adapter</b><span>把行业 embedding 变成 hidden residual adapter，检验真正行业表征修正。</span></div>
+      <div class="flow-step"><b>P93 confirm</b><span>给 P91 prior0p002 补 seed2026，判断 mixed-positive 是否可保留。</span></div>
+      <div class="flow-step"><b>P94 confirm</b><span>给 P92 hidden adapter 补 seed2026，判断它能否成为最终主卖点。</span></div>
+    </div>
+  </section>
+
+  <section class="band grid2">
+    <div>
+      <h2>RankIC 证据链</h2>
+      <div class="bars">
+        
+      <div class="bar-row ">
+        <div class="bar-label">P85 l1 temp=0.7</div>
+        <div class="bar-track"><span style="width:86.3%"></span></div>
+        <div class="bar-value">0.1294</div>
+        <div class="bar-note">scale=300 三 seed，当前正向证据</div>
+      </div>
+    
+        
+      <div class="bar-row warn">
+        <div class="bar-label">P86 seed7</div>
+        <div class="bar-track"><span style="width:75.7%"></span></div>
+        <div class="bar-value">0.1136</div>
+        <div class="bar-note">1000 池，输给同 seed P83/P84</div>
+      </div>
+    
+        
+      <div class="bar-row bad">
+        <div class="bar-label">P86 seed42</div>
+        <div class="bar-track"><span style="width:65.7%"></span></div>
+        <div class="bar-value">0.0986</div>
+        <div class="bar-note">1000 池，只略高于 Ridge reference</div>
+      </div>
+    
+        
+      <div class="bar-row bad">
+        <div class="bar-label">P86 mean</div>
+        <div class="bar-track"><span style="width:72.7%"></span></div>
+        <div class="bar-value">0.1090</div>
+        <div class="bar-note">普通 coarse gate 放大后不稳</div>
+      </div>
+    
+        
+      <div class="bar-row warn">
+        <div class="bar-label">P87 smoke</div>
+        <div class="bar-track"><span style="width:57.5%"></span></div>
+        <div class="bar-value">0.0863</div>
+        <div class="bar-note">只证明工程链路，不参与胜负</div>
+      </div>
+    
+        
+      <div class="bar-row bad">
+        <div class="bar-label">P87 seed7</div>
+        <div class="bar-track"><span style="width:83.5%"></span></div>
+        <div class="bar-value">0.1253</div>
+        <div class="bar-note">official 首 seed 低于 P83/P84/P85，gate entropy 接近 0</div>
+      </div>
+    
+        
+      <div class="bar-row bad">
+        <div class="bar-label">P87 mean</div>
+        <div class="bar-track"><span style="width:79.1%"></span></div>
+        <div class="bar-value">0.1187</div>
+        <div class="bar-note">三 seed 强先验负结果</div>
+      </div>
+    
+        
+      <div class="bar-row bad">
+        <div class="bar-label">P88 seed7</div>
+        <div class="bar-track"><span style="width:78.0%"></span></div>
+        <div class="bar-value">0.1170</div>
+        <div class="bar-note">类别均衡强先验首 seed 仍为负增益</div>
+      </div>
+    
+        
+      <div class="bar-row bad">
+        <div class="bar-label">P88 seed42</div>
+        <div class="bar-track"><span style="width:71.1%"></span></div>
+        <div class="bar-value">0.1067</div>
+        <div class="bar-note">第二 seed 继续负增益，val/test 都弱</div>
+      </div>
+    
+        
+      <div class="bar-row warn">
+        <div class="bar-label">P88 seed2026</div>
+        <div class="bar-track"><span style="width:83.0%"></span></div>
+        <div class="bar-value">0.1245</div>
+        <div class="bar-note">第三 seed 略高于 P83，但仍低于 P84/P85</div>
+      </div>
+    
+        
+      <div class="bar-row bad">
+        <div class="bar-label">P88 mean</div>
+        <div class="bar-track"><span style="width:77.4%"></span></div>
+        <div class="bar-value">0.1161</div>
+        <div class="bar-note">三 seed mean 低于 P83/P84/P85</div>
+      </div>
+    
+        
+      <div class="bar-row ">
+        <div class="bar-label">P89 seed7</div>
+        <div class="bar-track"><span style="width:89.1%"></span></div>
+        <div class="bar-value">0.1337</div>
+        <div class="bar-note">weak prior 首 seed 恢复 RankIC</div>
+      </div>
+    
+        
+      <div class="bar-row bad">
+        <div class="bar-label">P89 seed42</div>
+        <div class="bar-track"><span style="width:74.3%"></span></div>
+        <div class="bar-value">0.1115</div>
+        <div class="bar-note">第二 seed 低于 P83/P84/P85，暴露不稳定</div>
+      </div>
+    
+        
+      <div class="bar-row warn">
+        <div class="bar-label">P89 seed2026</div>
+        <div class="bar-track"><span style="width:86.7%"></span></div>
+        <div class="bar-value">0.1300</div>
+        <div class="bar-note">第三 seed 高于 P83/P84，但仍低于 P85</div>
+      </div>
+    
+        
+      <div class="bar-row bad">
+        <div class="bar-label">P89 mean</div>
+        <div class="bar-track"><span style="width:83.4%"></span></div>
+        <div class="bar-value">0.1250</div>
+        <div class="bar-note">三 seed 均值仅略高于 P83，低于 P84/P85</div>
+      </div>
+    
+        
+      <div class="bar-row warn">
+        <div class="bar-label">P90 seed7</div>
+        <div class="bar-track"><span style="width:89.1%"></span></div>
+        <div class="bar-value">0.1337</div>
+        <div class="bar-note">entropy floor=0.35 与 P89 seed7 相同</div>
+      </div>
+    
+        
+      <div class="bar-row warn">
+        <div class="bar-label">P90 seed42</div>
+        <div class="bar-track"><span style="width:74.3%"></span></div>
+        <div class="bar-value">0.1115</div>
+        <div class="bar-note">低 entropy floor 基本复现 P89 seed42</div>
+      </div>
+    
+        
+      <div class="bar-row bad">
+        <div class="bar-label">P90 mean</div>
+        <div class="bar-track"><span style="width:83.4%"></span></div>
+        <div class="bar-value">0.1250</div>
+        <div class="bar-note">三 seed mean 仍低于 P85 coarse industry_l1</div>
+      </div>
+    
+        
+      <div class="bar-row warn">
+        <div class="bar-label">P91 0.002 mean</div>
+        <div class="bar-track"><span style="width:84.5%"></span></div>
+        <div class="bar-value">0.1268</div>
+        <div class="bar-note">两 seed 高于 P83/P84 mean，但仍低于 P85</div>
+      </div>
+    
+        
+      <div class="bar-row warn">
+        <div class="bar-label">P91 0.001 mean</div>
+        <div class="bar-track"><span style="width:84.4%"></span></div>
+        <div class="bar-value">0.1266</div>
+        <div class="bar-note">更弱 prior，当前两 seed 与 0.002 基本接近</div>
+      </div>
+    
+        
+      <div class="bar-row bad">
+        <div class="bar-label">P91 no-balance</div>
+        <div class="bar-track"><span style="width:82.6%"></span></div>
+        <div class="bar-value">0.1239</div>
+        <div class="bar-note">去掉 class balance 后退化，gate 更偏单专家</div>
+      </div>
+    
+        
+      <div class="bar-row ">
+        <div class="bar-label">P92 mean</div>
+        <div class="bar-track"><span style="width:87.0%"></span></div>
+        <div class="bar-value">0.1305</div>
+        <div class="bar-note">condition-to-hidden adapter，三 seed 超过同 seed P85</div>
+      </div>
+    
+        
+      <div class="bar-row warn">
+        <div class="bar-label">P93 mean</div>
+        <div class="bar-track"><span style="width:86.3%"></span></div>
+        <div class="bar-value">0.1294</div>
+        <div class="bar-note">P91 prior=0.002 seed2026 confirm，低于 P85</div>
+      </div>
+    
+      </div>
+    </div>
+    <div>
+      <h2>当前结论</h2>
+      <div class="callout">
+        普通 P86 不能写成最终胜利。P87 三 seed 进一步说明，单纯把 gate 推得更专家化也不够；强先验会让 entropy 接近 0 并损害 RankIC。P88 seed7/42/2026 显示类别均衡本身也不够。P89/P90 证明弱行业先验能把 gate 从 hard collapse 拉回 soft routing，但均值仍低于 P85 coarse industry_l1。P91 prior0p002 的 P93 seed2026 低于 P85，说明弱先验本身不能成为最终主线。P92 hidden adapter 已完成三 seed：mean 超过同 seed P83/P84/P85，且 gate 仍保持 soft routing，因此可以作为 Transformer-MoE 主创新卖点。
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>Gate 专家化审计</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>run</th>
+          <th>horizon</th>
+          <th class="num">normalized entropy</th>
+          <th class="num">gate spread</th>
+          <th>dominant expert</th>
+          <th class="num">pooled spearman</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>P85 selected coarse industry_l1 MoE</td><td>5</td><td class='num'>0.993</td><td class='num'>0.020</td><td>expert_3</td><td class='num'>0.0794</td></tr>
+<tr><td>P85 selected coarse industry_l1 MoE</td><td>20</td><td class='num'>0.993</td><td class='num'>0.020</td><td>expert_3</td><td class='num'>0.0973</td></tr>
+<tr><td>P85 selected coarse industry_l1 MoE</td><td>30</td><td class='num'>0.993</td><td class='num'>0.020</td><td>expert_3</td><td class='num'>0.1248</td></tr>
+<tr><td>P85 selected coarse industry_l1 MoE</td><td>5</td><td class='num'>0.983</td><td class='num'>0.045</td><td>expert_4</td><td class='num'>0.0765</td></tr>
+<tr><td>P85 selected coarse industry_l1 MoE</td><td>20</td><td class='num'>0.983</td><td class='num'>0.045</td><td>expert_4</td><td class='num'>0.1073</td></tr>
+<tr><td>P85 selected coarse industry_l1 MoE</td><td>30</td><td class='num'>0.983</td><td class='num'>0.045</td><td>expert_4</td><td class='num'>0.1158</td></tr>
+<tr><td>P85 selected coarse industry_l1 MoE</td><td>5</td><td class='num'>0.988</td><td class='num'>0.034</td><td>expert_1</td><td class='num'>0.0721</td></tr>
+<tr><td>P85 selected coarse industry_l1 MoE</td><td>20</td><td class='num'>0.988</td><td class='num'>0.034</td><td>expert_1</td><td class='num'>0.1049</td></tr>
+<tr><td>P85 selected coarse industry_l1 MoE</td><td>30</td><td class='num'>0.988</td><td class='num'>0.034</td><td>expert_1</td><td class='num'>0.1091</td></tr>
+<tr><td>P86 coarse industry_l1 MoE</td><td>5</td><td class='num'>0.990</td><td class='num'>0.028</td><td>expert_5</td><td class='num'>0.0758</td></tr>
+<tr><td>P86 coarse industry_l1 MoE</td><td>20</td><td class='num'>0.990</td><td class='num'>0.028</td><td>expert_5</td><td class='num'>0.0932</td></tr>
+<tr><td>P86 coarse industry_l1 MoE</td><td>30</td><td class='num'>0.990</td><td class='num'>0.028</td><td>expert_5</td><td class='num'>0.1039</td></tr>
+<tr><td>P86 coarse industry_l1 MoE</td><td>5</td><td class='num'>0.982</td><td class='num'>0.013</td><td>expert_5</td><td class='num'>0.0527</td></tr>
+<tr><td>P86 coarse industry_l1 MoE</td><td>20</td><td class='num'>0.982</td><td class='num'>0.013</td><td>expert_5</td><td class='num'>0.0616</td></tr>
+<tr><td>P86 coarse industry_l1 MoE</td><td>30</td><td class='num'>0.982</td><td class='num'>0.013</td><td>expert_5</td><td class='num'>0.0750</td></tr>
+<tr><td>P86 coarse industry_l1 MoE</td><td>5</td><td class='num'>0.988</td><td class='num'>0.008</td><td>expert_2</td><td class='num'>0.0635</td></tr>
+<tr><td>P86 coarse industry_l1 MoE</td><td>20</td><td class='num'>0.988</td><td class='num'>0.008</td><td>expert_2</td><td class='num'>0.0816</td></tr>
+<tr><td>P86 coarse industry_l1 MoE</td><td>30</td><td class='num'>0.988</td><td class='num'>0.008</td><td>expert_2</td><td class='num'>0.0995</td></tr>
+<tr><td>P87 CPU smoke</td><td>5</td><td class='num'>0.519</td><td class='num'>0.436</td><td>expert_0</td><td class='num'>-0.0036</td></tr>
+<tr><td>P87 CPU smoke</td><td>20</td><td class='num'>0.519</td><td class='num'>0.436</td><td>expert_0</td><td class='num'>0.1032</td></tr>
+<tr><td>P87 CPU smoke</td><td>30</td><td class='num'>0.519</td><td class='num'>0.436</td><td>expert_0</td><td class='num'>0.0973</td></tr>
+<tr><td>P87 industry-prior MoE</td><td>5</td><td class='num'>0.020</td><td class='num'>0.640</td><td>expert_0</td><td class='num'>0.0716</td></tr>
+<tr><td>P87 industry-prior MoE</td><td>20</td><td class='num'>0.020</td><td class='num'>0.640</td><td>expert_0</td><td class='num'>0.0919</td></tr>
+<tr><td>P87 industry-prior MoE</td><td>30</td><td class='num'>0.020</td><td class='num'>0.640</td><td>expert_0</td><td class='num'>0.1160</td></tr>
+<tr><td>P87 industry-prior MoE</td><td>5</td><td class='num'>0.000</td><td class='num'>0.640</td><td>expert_0</td><td class='num'>0.0699</td></tr>
+<tr><td>P87 industry-prior MoE</td><td>20</td><td class='num'>0.000</td><td class='num'>0.640</td><td>expert_0</td><td class='num'>0.0953</td></tr>
+<tr><td>P87 industry-prior MoE</td><td>30</td><td class='num'>0.000</td><td class='num'>0.640</td><td>expert_0</td><td class='num'>0.1137</td></tr>
+<tr><td>P87 industry-prior MoE</td><td>5</td><td class='num'>0.004</td><td class='num'>0.640</td><td>expert_0</td><td class='num'>0.0690</td></tr>
+<tr><td>P87 industry-prior MoE</td><td>20</td><td class='num'>0.004</td><td class='num'>0.640</td><td>expert_0</td><td class='num'>0.0883</td></tr>
+<tr><td>P87 industry-prior MoE</td><td>30</td><td class='num'>0.004</td><td class='num'>0.640</td><td>expert_0</td><td class='num'>0.1008</td></tr>
+<tr><td>P88 balanced industry-prior MoE</td><td>5</td><td class='num'>0.006</td><td class='num'>0.640</td><td>expert_0</td><td class='num'>0.0716</td></tr>
+<tr><td>P88 balanced industry-prior MoE</td><td>20</td><td class='num'>0.006</td><td class='num'>0.640</td><td>expert_0</td><td class='num'>0.0984</td></tr>
+<tr><td>P88 balanced industry-prior MoE</td><td>30</td><td class='num'>0.006</td><td class='num'>0.640</td><td>expert_0</td><td class='num'>0.1227</td></tr>
+<tr><td>P88 balanced industry-prior MoE</td><td>5</td><td class='num'>0.000</td><td class='num'>0.640</td><td>expert_0</td><td class='num'>0.0673</td></tr>
+<tr><td>P88 balanced industry-prior MoE</td><td>20</td><td class='num'>0.000</td><td class='num'>0.640</td><td>expert_0</td><td class='num'>0.0978</td></tr>
+<tr><td>P88 balanced industry-prior MoE</td><td>30</td><td class='num'>0.000</td><td class='num'>0.640</td><td>expert_0</td><td class='num'>0.1204</td></tr>
+<tr><td>P88 balanced industry-prior MoE</td><td>5</td><td class='num'>0.002</td><td class='num'>0.639</td><td>expert_0</td><td class='num'>0.0684</td></tr>
+<tr><td>P88 balanced industry-prior MoE</td><td>20</td><td class='num'>0.002</td><td class='num'>0.639</td><td>expert_0</td><td class='num'>0.1155</td></tr>
+<tr><td>P88 balanced industry-prior MoE</td><td>30</td><td class='num'>0.002</td><td class='num'>0.639</td><td>expert_0</td><td class='num'>0.1009</td></tr>
+<tr><td>P89 weak balanced industry-prior MoE</td><td>5</td><td class='num'>0.942</td><td class='num'>0.155</td><td>expert_0</td><td class='num'>0.0772</td></tr>
+<tr><td>P89 weak balanced industry-prior MoE</td><td>20</td><td class='num'>0.942</td><td class='num'>0.155</td><td>expert_0</td><td class='num'>0.1162</td></tr>
+<tr><td>P89 weak balanced industry-prior MoE</td><td>30</td><td class='num'>0.942</td><td class='num'>0.155</td><td>expert_0</td><td class='num'>0.1540</td></tr>
+<tr><td>P89 weak balanced industry-prior MoE</td><td>5</td><td class='num'>0.823</td><td class='num'>0.154</td><td>expert_0</td><td class='num'>0.0633</td></tr>
+<tr><td>P89 weak balanced industry-prior MoE</td><td>20</td><td class='num'>0.823</td><td class='num'>0.154</td><td>expert_0</td><td class='num'>0.0980</td></tr>
+<tr><td>P89 weak balanced industry-prior MoE</td><td>30</td><td class='num'>0.823</td><td class='num'>0.154</td><td>expert_0</td><td class='num'>0.1071</td></tr>
+<tr><td>P89 weak balanced industry-prior MoE</td><td>5</td><td class='num'>0.945</td><td class='num'>0.090</td><td>expert_0</td><td class='num'>0.0709</td></tr>
+<tr><td>P89 weak balanced industry-prior MoE</td><td>20</td><td class='num'>0.945</td><td class='num'>0.090</td><td>expert_0</td><td class='num'>0.0960</td></tr>
+<tr><td>P89 weak balanced industry-prior MoE</td><td>30</td><td class='num'>0.945</td><td class='num'>0.090</td><td>expert_0</td><td class='num'>0.0983</td></tr>
+<tr><td>P90 entropy-guarded weak-prior MoE</td><td>5</td><td class='num'>0.942</td><td class='num'>0.155</td><td>expert_0</td><td class='num'>0.0772</td></tr>
+<tr><td>P90 entropy-guarded weak-prior MoE</td><td>20</td><td class='num'>0.942</td><td class='num'>0.155</td><td>expert_0</td><td class='num'>0.1162</td></tr>
+<tr><td>P90 entropy-guarded weak-prior MoE</td><td>30</td><td class='num'>0.942</td><td class='num'>0.155</td><td>expert_0</td><td class='num'>0.1540</td></tr>
+<tr><td>P90 entropy-guarded weak-prior MoE</td><td>5</td><td class='num'>0.824</td><td class='num'>0.154</td><td>expert_0</td><td class='num'>0.0633</td></tr>
+<tr><td>P90 entropy-guarded weak-prior MoE</td><td>20</td><td class='num'>0.824</td><td class='num'>0.154</td><td>expert_0</td><td class='num'>0.0980</td></tr>
+<tr><td>P90 entropy-guarded weak-prior MoE</td><td>30</td><td class='num'>0.824</td><td class='num'>0.154</td><td>expert_0</td><td class='num'>0.1071</td></tr>
+<tr><td>P90 entropy-guarded weak-prior MoE</td><td>5</td><td class='num'>0.945</td><td class='num'>0.090</td><td>expert_0</td><td class='num'>0.0709</td></tr>
+<tr><td>P90 entropy-guarded weak-prior MoE</td><td>20</td><td class='num'>0.945</td><td class='num'>0.090</td><td>expert_0</td><td class='num'>0.0960</td></tr>
+<tr><td>P90 entropy-guarded weak-prior MoE</td><td>30</td><td class='num'>0.945</td><td class='num'>0.090</td><td>expert_0</td><td class='num'>0.0983</td></tr>
+<tr><td>P91 prior0p001 inverse_sqrt MoE</td><td>5</td><td class='num'>0.984</td><td class='num'>0.043</td><td>expert_0</td><td class='num'>0.0611</td></tr>
+<tr><td>P91 prior0p001 inverse_sqrt MoE</td><td>20</td><td class='num'>0.984</td><td class='num'>0.043</td><td>expert_0</td><td class='num'>0.0671</td></tr>
+<tr><td>P91 prior0p001 inverse_sqrt MoE</td><td>30</td><td class='num'>0.984</td><td class='num'>0.043</td><td>expert_0</td><td class='num'>0.0864</td></tr>
+<tr><td>P91 prior0p001 inverse_sqrt MoE</td><td>5</td><td class='num'>0.991</td><td class='num'>0.012</td><td>expert_1</td><td class='num'>0.0729</td></tr>
+<tr><td>P91 prior0p001 inverse_sqrt MoE</td><td>20</td><td class='num'>0.991</td><td class='num'>0.012</td><td>expert_1</td><td class='num'>0.1037</td></tr>
+<tr><td>P91 prior0p001 inverse_sqrt MoE</td><td>30</td><td class='num'>0.991</td><td class='num'>0.012</td><td>expert_1</td><td class='num'>0.1044</td></tr>
+<tr><td>P91 prior0p002 inverse_sqrt MoE</td><td>5</td><td class='num'>0.978</td><td class='num'>0.065</td><td>expert_0</td><td class='num'>0.0622</td></tr>
+<tr><td>P91 prior0p002 inverse_sqrt MoE</td><td>20</td><td class='num'>0.978</td><td class='num'>0.065</td><td>expert_0</td><td class='num'>0.0668</td></tr>
+<tr><td>P91 prior0p002 inverse_sqrt MoE</td><td>30</td><td class='num'>0.978</td><td class='num'>0.065</td><td>expert_0</td><td class='num'>0.0871</td></tr>
+<tr><td>P91 prior0p002 inverse_sqrt MoE</td><td>5</td><td class='num'>0.988</td><td class='num'>0.026</td><td>expert_0</td><td class='num'>0.0738</td></tr>
+<tr><td>P91 prior0p002 inverse_sqrt MoE</td><td>20</td><td class='num'>0.988</td><td class='num'>0.026</td><td>expert_0</td><td class='num'>0.1036</td></tr>
+<tr><td>P91 prior0p002 inverse_sqrt MoE</td><td>30</td><td class='num'>0.988</td><td class='num'>0.026</td><td>expert_0</td><td class='num'>0.1044</td></tr>
+<tr><td>P91 prior0p005 no_balance MoE</td><td>5</td><td class='num'>0.847</td><td class='num'>0.203</td><td>expert_0</td><td class='num'>0.0666</td></tr>
+<tr><td>P91 prior0p005 no_balance MoE</td><td>20</td><td class='num'>0.847</td><td class='num'>0.203</td><td>expert_0</td><td class='num'>0.1046</td></tr>
+<tr><td>P91 prior0p005 no_balance MoE</td><td>30</td><td class='num'>0.847</td><td class='num'>0.203</td><td>expert_0</td><td class='num'>0.1102</td></tr>
+<tr><td>P91 prior0p005 no_balance MoE</td><td>5</td><td class='num'>0.932</td><td class='num'>0.147</td><td>expert_0</td><td class='num'>0.0722</td></tr>
+<tr><td>P91 prior0p005 no_balance MoE</td><td>20</td><td class='num'>0.932</td><td class='num'>0.147</td><td>expert_0</td><td class='num'>0.0957</td></tr>
+<tr><td>P91 prior0p005 no_balance MoE</td><td>30</td><td class='num'>0.932</td><td class='num'>0.147</td><td>expert_0</td><td class='num'>0.1007</td></tr>
+<tr><td>P92 condition-adapter industry MoE</td><td>5</td><td class='num'>0.983</td><td class='num'>0.044</td><td>expert_0</td><td class='num'>0.0678</td></tr>
+<tr><td>P92 condition-adapter industry MoE</td><td>20</td><td class='num'>0.983</td><td class='num'>0.044</td><td>expert_0</td><td class='num'>0.1062</td></tr>
+<tr><td>P92 condition-adapter industry MoE</td><td>30</td><td class='num'>0.983</td><td class='num'>0.044</td><td>expert_0</td><td class='num'>0.1284</td></tr>
+<tr><td>P92 condition-adapter industry MoE</td><td>5</td><td class='num'>0.981</td><td class='num'>0.068</td><td>expert_0</td><td class='num'>0.0616</td></tr>
+<tr><td>P92 condition-adapter industry MoE</td><td>20</td><td class='num'>0.981</td><td class='num'>0.068</td><td>expert_0</td><td class='num'>0.0851</td></tr>
+<tr><td>P92 condition-adapter industry MoE</td><td>30</td><td class='num'>0.981</td><td class='num'>0.068</td><td>expert_0</td><td class='num'>0.1076</td></tr>
+<tr><td>P92 condition-adapter industry MoE</td><td>5</td><td class='num'>0.973</td><td class='num'>0.079</td><td>expert_0</td><td class='num'>0.0588</td></tr>
+<tr><td>P92 condition-adapter industry MoE</td><td>20</td><td class='num'>0.973</td><td class='num'>0.079</td><td>expert_0</td><td class='num'>0.0903</td></tr>
+<tr><td>P92 condition-adapter industry MoE</td><td>30</td><td class='num'>0.973</td><td class='num'>0.079</td><td>expert_0</td><td class='num'>0.1037</td></tr>
+<tr><td>P93 prior0p002 seed2026 confirm MoE</td><td>5</td><td class='num'>0.982</td><td class='num'>0.087</td><td>expert_0</td><td class='num'>0.0812</td></tr>
+<tr><td>P93 prior0p002 seed2026 confirm MoE</td><td>20</td><td class='num'>0.982</td><td class='num'>0.087</td><td>expert_0</td><td class='num'>0.1189</td></tr>
+<tr><td>P93 prior0p002 seed2026 confirm MoE</td><td>30</td><td class='num'>0.982</td><td class='num'>0.087</td><td>expert_0</td><td class='num'>0.1512</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="band">
+    <h2>P87/P88/P89/P90/P91/P92/P93/P94 验收标准</h2>
+    <table>
+      <thead><tr><th>要求</th><th>证据</th><th>当前状态</th></tr></thead>
+      <tbody>
+        <tr><td>RankIC 不塌</td><td>同 scale/seed 对比 P83/P84/P85</td><td>P89 三 seed 救回 P87/P88，但仍低于 P85</td></tr>
+        <tr><td>专家分工更清楚</td><td>normalized entropy、gate spread、行业 dominant expert</td><td>P87 已证明能专家化，但过硬</td></tr>
+        <tr><td>不被类别不均衡带偏</td><td>P87 vs P88 balanced route-prior 对照</td><td>P88 三 seed 仍负，official gate audit 已同步</td></tr>
+        <tr><td>弱先验恢复 RankIC</td><td>P89 weak balanced prior vs P85/P87</td><td>P89 三 seed mean=0.125046，机制正向但效果未胜</td></tr>
+        <tr><td>软路由防塌缩</td><td>P90 entropy floor 的 gate entropy 与 RankIC</td><td>P90 三 seed 完成，结论是 low floor 未带来提升</td></tr>
+        <tr><td>先验强度不过硬</td><td>P91 prior=0.002/0.001/no-balance sweep</td><td>P91 已完成：0.002 最好但仍低于 P85；no-balance 退化</td></tr>
+        <tr><td>行业信息修正表征</td><td>P92 condition-to-hidden adapter vs P85/P89/P91</td><td>P92/P94 三 seed mean=0.130506，超过同 seed P83/P84/P85</td></tr>
+        <tr><td>P91 第三 seed 确认</td><td>P93 prior=0.002 seed2026 vs P85/P89/P90</td><td>P93 已完成，macro=0.129432，低于 P85 seed2026</td></tr>
+        <tr><td>P92 第三 seed 确认</td><td>P94 condition adapter seed2026 vs P85/P91</td><td>P94 已完成，macro=0.132200，接近 P85 seed2026 且三 seed mean 胜出</td></tr>
+        <tr><td>论文可讲</td><td>正结果和负结果都能解释设计选择</td><td>P85-P94 已形成完整故事线，P92 adapter 可作为主卖点</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

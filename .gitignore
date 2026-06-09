@@ -1,0 +1,66 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+uv.lock
+.poster_workspace_path
+
+# Local caches and downloaded foundation-model weights.
+.cache/
+
+# LaTeX and build artifacts.
+build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+
+# Data caches: keep only placeholders and public config files.
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Experiment outputs are reproducible and usually too large for GitHub.
+results/figures/*
+results/forecasts/*
+results/logs/*
+results/metrics/*
+results/models/*
+results/paper_trading/*
+results/scores/*
+!results/figures/.gitkeep
+!results/forecasts/.gitkeep
+!results/logs/.gitkeep
+!results/metrics/.gitkeep
+!results/models/.gitkeep
+!results/paper_trading/.gitkeep
+!results/scores/.gitkeep
+
+# Course submission archives/directories and generated workspace outputs.
+deliverables/
+submission/
+outputs/
+
+# Local-only poster helper generated against Codex's private runtime path.
+scripts/build_refstyle_poster.mjs
+
+# External baselines should be cloned separately if needed.
+external/Kronos/
+
+# Third-party papers/templates are documented but not vendored in the code repo.
+papers/*.pdf
+CS3308-ML-poster-template.pdf
+
+# Local reading notes that contain long translated excerpts of third-party papers.
+docs/01_literature/*全文*翻译*.md
+docs/01_literature/*超级细致*精译*.md

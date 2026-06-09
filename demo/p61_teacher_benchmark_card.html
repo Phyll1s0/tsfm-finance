@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>P61 TSFM 金融 Benchmark 展示页</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --surface-2: #eef3f1;
+      --ink: #17212b;
+      --muted: #5f6d75;
+      --line: #d5dfdc;
+      --green: #146b53;
+      --blue: #255f88;
+      --red: #9d3f4a;
+      --amber: #8d681c;
+      --violet: #67508a;
+      --teal-soft: #e6f4ef;
+      --blue-soft: #e8f1f8;
+      --amber-soft: #fff6df;
+      --red-soft: #fff0f1;
+      --violet-soft: #f0edf7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+    button { font: inherit; }
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 284px minmax(0, 1fr);
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 20px 16px;
+      border-right: 1px solid var(--line);
+      background: #ffffff;
+      display: grid;
+      align-content: start;
+      gap: 16px;
+    }
+    .brand {
+      display: grid;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand strong {
+      font-size: 19px;
+      line-height: 1.2;
+    }
+    .brand span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .nav {
+      display: grid;
+      gap: 7px;
+    }
+    .nav button {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      padding: 0 12px;
+      border-radius: 6px;
+    }
+    .nav button.active {
+      border-color: #a7cfc0;
+      background: var(--teal-soft);
+      color: var(--green);
+      font-weight: 760;
+    }
+    .note {
+      border: 1px solid #e5d29a;
+      background: var(--amber-soft);
+      color: #6f5014;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.55;
+      border-radius: 6px;
+    }
+    main {
+      min-width: 0;
+      display: grid;
+      align-content: start;
+      gap: 14px;
+      padding: 20px;
+    }
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+      padding: 18px 0 4px;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 {
+      font-size: 28px;
+      line-height: 1.15;
+      max-width: 980px;
+    }
+    h2 {
+      font-size: 18px;
+      line-height: 1.25;
+    }
+    h3 {
+      font-size: 14px;
+      line-height: 1.25;
+    }
+    .lead {
+      margin-top: 8px;
+      color: var(--muted);
+      max-width: 1020px;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+    .stamp {
+      width: 248px;
+      border: 1px solid #b8d2c7;
+      background: var(--teal-soft);
+      color: #0f6048;
+      padding: 11px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .metric {
+      min-height: 112px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 6px;
+      padding: 13px;
+      display: grid;
+      align-content: space-between;
+      gap: 9px;
+    }
+    .metric .label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .metric .value {
+      font-size: 24px;
+      line-height: 1;
+      font-weight: 820;
+    }
+    .metric .foot {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .section {
+      display: none;
+      gap: 14px;
+    }
+    .section.active { display: grid; }
+    .band {
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+    .band-title {
+      display: grid;
+      gap: 6px;
+    }
+    .band-title p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .tile {
+      min-height: 128px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      border-radius: 6px;
+      padding: 13px;
+      display: grid;
+      gap: 9px;
+      align-content: start;
+    }
+    .tile p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.48;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .pill {
+      min-height: 26px;
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 0 8px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      table-layout: fixed;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow: hidden;
+      font-size: 12px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 9px;
+      text-align: left;
+      vertical-align: middle;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    th {
+      background: #eef3f1;
+      color: #3c4c53;
+      font-weight: 760;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .status {
+      display: inline-flex;
+      min-height: 23px;
+      align-items: center;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .good { color: var(--green); background: var(--teal-soft); border-color: #b8d2c7; }
+    .mixed { color: var(--amber); background: var(--amber-soft); border-color: #e5d29a; }
+    .risk { color: var(--red); background: var(--red-soft); border-color: #efbcc0; }
+    .idea { color: var(--violet); background: var(--violet-soft); border-color: #d6cde8; }
+    .chart {
+      display: grid;
+      gap: 9px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 100px minmax(0, 1fr) 72px;
+      gap: 10px;
+      align-items: center;
+      font-size: 12px;
+    }
+    .bar-track {
+      height: 12px;
+      border: 1px solid var(--line);
+      background: #f3f5f5;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .bar {
+      height: 100%;
+      width: calc(var(--v) * 1%);
+      background: var(--green);
+    }
+    .bar.blue { background: var(--blue); }
+    .bar.amber { background: var(--amber); }
+    .bar.red { background: var(--red); }
+    .bar.violet { background: var(--violet); }
+    .callout {
+      border-left: 4px solid var(--green);
+      background: var(--teal-soft);
+      padding: 12px 14px;
+      color: #0e5d47;
+      line-height: 1.55;
+      font-size: 13px;
+    }
+    .callout.warning {
+      border-left-color: var(--amber);
+      background: var(--amber-soft);
+      color: #6f5014;
+    }
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .flow-step {
+      min-height: 118px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 12px;
+      display: grid;
+      gap: 7px;
+      align-content: start;
+      position: relative;
+    }
+    .flow-step b {
+      font-size: 13px;
+    }
+    .flow-step p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+    }
+    .small {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    a {
+      color: var(--blue);
+      font-weight: 760;
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      aside {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      header,
+      .grid-2,
+      .grid-3,
+      .metric-grid,
+      .flow {
+        grid-template-columns: 1fr;
+      }
+      .stamp { width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <strong>FinLite TSFM<br />教师展示卡</strong>
+        <span>基于 P60 最终 benchmark：论文借鉴、同测试集对比、Qlib-style 仿真、short-leg loss 创新。</span>
+      </div>
+      <nav class="nav" aria-label="展示章节">
+        <button class="active" data-target="overview">总览</button>
+        <button data-target="papers">论文对齐</button>
+        <button data-target="benchmarks">Benchmark</button>
+        <button data-target="simulation">投资仿真</button>
+        <button data-target="innovation">创新与失败边界</button>
+        <button data-target="defense">答辩口径</button>
+      </nav>
+      <div class="note">
+        默认主策略仍保留 P60.2m locked selector；P60.8 asym-short 是创新分支，不作为实盘建议。
+      </div>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <h1>有限算力下的金融 TSFM：从论文思想到 A 股同测试集 benchmark</h1>
+          <p class="lead">核心贡献是把 TimesFM、Chronos、Kronos 的方法论拆成可复现任务，并在同一 A 股日线框架里做排序、概率、OHLC 和投资仿真验证。</p>
+        </div>
+        <div class="stamp">
+          数据口径：all-A 300 日线<br />
+          主任务：h5 / h20 / h30 横截面收益排序<br />
+          更新时间：2026-06-05
+        </div>
+      </header>
+
+      <section id="overview" class="section active">
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="label">默认策略 frozen mean net</div>
+            <div class="value">0.015861</div>
+            <div class="foot">P60.2m dev-locked selector，不看 frozen 选模型。</div>
+          </div>
+          <div class="metric">
+            <div class="label">Qlib-style all mean net</div>
+            <div class="value">0.022464</div>
+            <div class="foot">10bps、nonoverlap、h5/h20/h30 三周期均为正。</div>
+          </div>
+          <div class="metric">
+            <div class="label">dm32 h30 RankIC</div>
+            <div class="value">0.139007</div>
+            <div class="foot">P60 same-date return benchmark 当前 h30 最强。</div>
+          </div>
+          <div class="metric">
+            <div class="label">hybrid WQL macro</div>
+            <div class="value">0.678227</div>
+            <div class="foot">Chronos/TimesFM 风格概率预测分支。</div>
+          </div>
+        </div>
+
+        <div class="band">
+          <div class="band-title">
+            <h2>项目主线</h2>
+            <p>不是“直接复刻一个巨型 foundation model”，而是把论文思想拆成课程算力可验证的金融任务。</p>
+          </div>
+          <div class="flow">
+            <div class="flow-step">
+              <b>PatchTST 主干</b>
+              <p>用 K线特征 patch 化建模，建立强连续输入 TSFM baseline。</p>
+            </div>
+            <div class="flow-step">
+              <b>多 seed 排名集成</b>
+              <p>用 rank-mean ensemble 降低单 seed 波动，避免偶然好看。</p>
+            </div>
+            <div class="flow-step">
+              <b>date-rank 微调</b>
+              <p>把训练目标向横截面排序校准，改善近期稳定性。</p>
+            </div>
+            <div class="flow-step">
+              <b>dev-locked selector</b>
+              <p>只用 dev_test 锁定 h5/h20/h30 模型和策略，再看 frozen。</p>
+            </div>
+            <div class="flow-step">
+              <b>short-leg loss</b>
+              <p>发现 bottom basket 失效后，用 asymmetric tail loss 做训练目标修复。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="band">
+          <div class="band-title">
+            <h2>默认 locked selector</h2>
+            <p>最终默认策略保守：不把 P60.8 直接替换为主模型，避免为了创新牺牲 frozen 稳定性。</p>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>周期</th>
+                <th>锁定模型</th>
+                <th>策略</th>
+                <th class="num">frozen AER</th>
+                <th>说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>h5</td>
+                <td>date-rank fine-tune</td>
+                <td>long-short top/bottom20</td>
+                <td class="num">0.036715</td>
+                <td><span class="status mixed">近期较弱</span></td>
+              </tr>
+              <tr>
+                <td>h20</td>
+                <td>dm32 PatchTST</td>
+                <td>long-short top/bottom20</td>
+                <td class="num">0.188319</td>
+                <td><span class="status good">中线最稳</span></td>
+              </tr>
+              <tr>
+                <td>h30</td>
+                <td>date-rank fine-tune</td>
+                <td>long-only top20</td>
+                <td class="num">0.268033</td>
+                <td><span class="status good">回避 short leg</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="papers" class="section">
+        <div class="band">
+          <div class="band-title">
+            <h2>三篇论文给我们的知识增量</h2>
+            <p>TimesFM 和 Chronos 给通用 TSFM 与概率预测参照；Kronos 给金融 K线任务框架。</p>
+          </div>
+          <div class="grid-3">
+            <div class="tile">
+              <h3>TimesFM</h3>
+              <p>patched decoder-only Transformer、大规模时序预训练。我们借鉴 patch / horizon / 多步预测思想，而不是复刻其数据规模。</p>
+              <div class="pill-row">
+                <span class="pill">patch</span>
+                <span class="pill">forecasting</span>
+                <span class="pill">scaled MAE</span>
+              </div>
+            </div>
+            <div class="tile">
+              <h3>Chronos</h3>
+              <p>把时间序列离散化成 token，用 T5 + cross-entropy 训练。我们补了 WQL、quantile head 和 token LM 分支。</p>
+              <div class="pill-row">
+                <span class="pill">token</span>
+                <span class="pill">cross-entropy</span>
+                <span class="pill">WQL</span>
+              </div>
+            </div>
+            <div class="tile">
+              <h3>Kronos</h3>
+              <p>金融 K线 foundation model，强调 RankIC、volatility、investment simulation。它是本项目最接近的论文参照。</p>
+              <div class="pill-row">
+                <span class="pill">OHLCVA</span>
+                <span class="pill">RankIC</span>
+                <span class="pill">Qlib-style</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="band">
+          <div class="band-title">
+            <h2>同测试集原则</h2>
+            <p>不同论文原始数据集不可直接硬拼，所以项目把 benchmark 分层汇报。</p>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>层级</th>
+                <th>数据与指标</th>
+                <th>能说明什么</th>
+                <th>不能说明什么</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>通用 forecasting</td>
+                <td>Monash Bitcoin, MAE / WQL</td>
+                <td>对齐 TimesFM / Chronos 方法学</td>
+                <td>不能证明股票排序能力</td>
+              </tr>
+              <tr>
+                <td>A 股 RankIC</td>
+                <td>all-A 300, h5/h20/h30</td>
+                <td>检验横截面收益排序</td>
+                <td>不能声称超过完整论文 SOTA</td>
+              </tr>
+              <tr>
+                <td>投资仿真</td>
+                <td>top20 / long-short, 10bps</td>
+                <td>检验成本、换手、回撤后的研究价值</td>
+                <td>不是实盘收益承诺</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="benchmarks" class="section">
+        <div class="grid-2">
+          <div class="band">
+            <div class="band-title">
+              <h2>Return RankIC</h2>
+              <p>横截面排序指标，数值越高表示同日股票排序越接近真实未来收益排序。</p>
+            </div>
+            <div class="chart" aria-label="Return RankIC chart">
+              <div class="bar-row"><span>tiny h5</span><div class="bar-track"><div class="bar" style="--v: 79.2"></div></div><span class="num">0.110129</span></div>
+              <div class="bar-row"><span>dm32 h20</span><div class="bar-track"><div class="bar blue" style="--v: 97.0"></div></div><span class="num">0.134906</span></div>
+              <div class="bar-row"><span>dm32 h30</span><div class="bar-track"><div class="bar blue" style="--v: 100"></div></div><span class="num">0.139007</span></div>
+              <div class="bar-row"><span>DLinear h30</span><div class="bar-track"><div class="bar amber" style="--v: 83.4"></div></div><span class="num">0.115999</span></div>
+              <div class="bar-row"><span>Ridge h20</span><div class="bar-track"><div class="bar violet" style="--v: 85.2"></div></div><span class="num">0.118418</span></div>
+            </div>
+          </div>
+
+          <div class="band">
+            <div class="band-title">
+              <h2>OHLC Price Benchmark</h2>
+              <p>Ridge 更擅长绝对价格点预测；PatchTST 更擅长 OHLC 横截面排序。</p>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>周期</th>
+                  <th>点预测最强</th>
+                  <th class="num">PatchTST OHLC RankIC</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>h5</td><td>Ridge K-line</td><td class="num">0.112136</td></tr>
+                <tr><td>h20</td><td>Ridge K-line</td><td class="num">0.134946</td></tr>
+                <tr><td>h30</td><td>Ridge K-line</td><td class="num">0.139424</td></tr>
+              </tbody>
+            </table>
+            <div class="callout warning">能力边界：我们的 TSFM 更像“相对强弱排序器”，不是绝对价格水平预测器。</div>
+          </div>
+        </div>
+
+        <div class="band">
+          <div class="band-title">
+            <h2>概率预测 WQL</h2>
+            <p>这条线对齐 Chronos / TimesFM 的概率预测评价，最终使用 validation-locked hybrid selector。</p>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>分支</th>
+                <th class="num">h5 WQL</th>
+                <th class="num">h20 WQL</th>
+                <th class="num">h30 WQL</th>
+                <th>结论</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>hybrid selector</td>
+                <td class="num">0.678089</td>
+                <td class="num">0.680481</td>
+                <td class="num">0.676110</td>
+                <td><span class="status good">最终概率分支</span></td>
+              </tr>
+              <tr>
+                <td>native quantile w5</td>
+                <td class="num">0.674824</td>
+                <td class="num">0.694849</td>
+                <td class="num">0.702348</td>
+                <td><span class="status mixed">短线强</span></td>
+              </tr>
+              <tr>
+                <td>residual calibration</td>
+                <td class="num">0.691836</td>
+                <td class="num">0.680373</td>
+                <td class="num">0.676110</td>
+                <td><span class="status mixed">中长线稳</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="simulation" class="section">
+        <div class="band">
+          <div class="band-title">
+            <h2>Qlib-style 投资仿真</h2>
+            <p>把 RankIC 转成 top/drop、AER、IR、交易成本和回撤，接近金融论文终端评价。</p>
+          </div>
+          <div class="grid-2">
+            <div class="chart">
+              <h3>默认 locked policy AER</h3>
+              <div class="bar-row"><span>h5 all</span><div class="bar-track"><div class="bar" style="--v: 100"></div></div><span class="num">0.457981</span></div>
+              <div class="bar-row"><span>h20 all</span><div class="bar-track"><div class="bar blue" style="--v: 59.7"></div></div><span class="num">0.273528</span></div>
+              <div class="bar-row"><span>h30 all</span><div class="bar-track"><div class="bar violet" style="--v: 67.1"></div></div><span class="num">0.307421</span></div>
+              <div class="bar-row"><span>h5 frozen</span><div class="bar-track"><div class="bar amber" style="--v: 8.0"></div></div><span class="num">0.036715</span></div>
+              <div class="bar-row"><span>h20 frozen</span><div class="bar-track"><div class="bar blue" style="--v: 41.1"></div></div><span class="num">0.188319</span></div>
+              <div class="bar-row"><span>h30 frozen</span><div class="bar-track"><div class="bar violet" style="--v: 58.5"></div></div><span class="num">0.268033</span></div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>scope</th>
+                  <th class="num">mean net</th>
+                  <th>状态</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>all</td><td class="num">0.022464</td><td><span class="status good">三周期正</span></td></tr>
+                <tr><td>frozen_tail_120</td><td class="num">0.015861</td><td><span class="status mixed">样本少</span></td></tr>
+                <tr><td>asym candidate frozen</td><td class="num">0.015136</td><td><span class="status mixed">不替换默认</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="band">
+          <div class="band-title">
+            <h2>为什么不写成实盘</h2>
+            <p>金融任务的科学性来自边界清楚，而不是把研究仿真说成交易建议。</p>
+          </div>
+          <div class="grid-3">
+            <div class="tile">
+              <h3>h20/h30 frozen 窗口少</h3>
+              <p>nonoverlap 下 h20 只有 6 个窗口，h30 只有 4 个窗口，IR 不能过度外推。</p>
+            </div>
+            <div class="tile">
+              <h3>long-only 回撤较大</h3>
+              <p>top20 能转成正收益，但最大回撤仍明显，说明部署还需要风险管理。</p>
+            </div>
+            <div class="tile">
+              <h3>short leg 需要校准</h3>
+              <p>高 RankIC 不代表 bottom basket 一定稳定，P60.6/P60.8 专门处理这个失败模式。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="innovation" class="section">
+        <div class="band">
+          <div class="band-title">
+            <h2>创新：asymmetric short-leg loss</h2>
+            <p>先诊断失败来源，再改训练目标。这个分支证明项目不是只调参。</p>
+          </div>
+          <div class="grid-2">
+            <table>
+              <thead>
+                <tr>
+                  <th>frozen 诊断</th>
+                  <th class="num">long leg</th>
+                  <th class="num">short leg</th>
+                  <th class="num">bad short fail</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>h5</td><td class="num">0.002600</td><td class="num">-0.000938</td><td class="num">91.67%</td></tr>
+                <tr><td>h20</td><td class="num">0.012649</td><td class="num">0.003647</td><td class="num">66.67%</td></tr>
+                <tr><td>h30</td><td class="num">0.016692</td><td class="num">-0.006703</td><td class="num">100.00%</td></tr>
+              </tbody>
+            </table>
+            <div class="tile">
+              <h3>训练目标</h3>
+              <p class="mono">if lower-return asset in bottom 20%:<br />&nbsp;&nbsp;pair_loss *= 2.0</p>
+              <p>目的不是提高所有 RankIC，而是让 bottom basket 排序更可靠，修复 long-short 的空头腿。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="band">
+          <div class="band-title">
+            <h2>P60.8 多 seed 结论</h2>
+            <p>创新分支有效，但默认策略暂不替换，这是最重要的严谨性判断。</p>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>指标</th>
+                <th class="num">h5</th>
+                <th class="num">h20</th>
+                <th class="num">h30</th>
+                <th>判断</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>asym all RankIC</td>
+                <td class="num">0.109362</td>
+                <td class="num">0.130965</td>
+                <td class="num">0.128340</td>
+                <td><span class="status mixed">低于 dm32 中长线</span></td>
+              </tr>
+              <tr>
+                <td>asym frozen RankIC</td>
+                <td class="num">0.071157</td>
+                <td class="num">0.091400</td>
+                <td class="num">0.075044</td>
+                <td><span class="status good">h20 frozen 强</span></td>
+              </tr>
+              <tr>
+                <td>asym frozen long-short net</td>
+                <td class="num">0.000980</td>
+                <td class="num">0.016827</td>
+                <td class="num">0.013800</td>
+                <td><span class="status good">较 date-rank 改善</span></td>
+              </tr>
+              <tr>
+                <td>dev-locked frozen mean</td>
+                <td class="num" colspan="3">0.015136</td>
+                <td><span class="status mixed">略低于默认 0.015861</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="defense" class="section">
+        <div class="band">
+          <div class="band-title">
+            <h2>答辩推荐表述</h2>
+            <p>用这段话可以把“做了什么、学到了什么、哪里不夸大”一次讲清楚。</p>
+          </div>
+          <div class="callout">
+            我们没有声称超过完整 TimesFM、Chronos 或 Kronos。我们做的是在有限算力下，把三篇论文的 benchmark 思想迁移到同一个 A 股测试框架里：用 PatchTST 建立强同测试集 baseline，用 RankIC / WQL / OHLC / Qlib-style investment simulation 对齐论文评价，用 dev-locked selector 防止后验挑模型，并在发现 short leg 失效后设计 asymmetric bottom-tail rank loss 做训练目标修复。
+          </div>
+        </div>
+
+        <div class="band">
+          <div class="band-title">
+            <h2>老师能获得的知识点</h2>
+            <p>这个项目有趣的地方不是推荐股票，而是金融 TSFM 的评价和失败模式。</p>
+          </div>
+          <div class="grid-3">
+            <div class="tile">
+              <h3>同一个模型可以在不同指标下结论不同</h3>
+              <p>RankIC 强、WQL 强、投资仿真强不一定是同一个分支，所以必须分层 benchmark。</p>
+            </div>
+            <div class="tile">
+              <h3>横截面排序不同于价格点预测</h3>
+              <p>Ridge 点预测强，但 PatchTST 在 OHLC price-channel RankIC 上更强。</p>
+            </div>
+            <div class="tile">
+              <h3>金融模型要拆 alpha 来源</h3>
+              <p>long-short 的失败常常不在多头，而在 bottom basket；P60.6/P60.8 专门验证了这一点。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="band">
+          <div class="band-title">
+            <h2>产物入口</h2>
+            <p>最终展示和实验记录已经落到同一项目目录。</p>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>文件</th>
+                <th>用途</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><a href="../P60_最终Benchmark卡片_2026-06-05.md">P60 最终 Benchmark 卡片</a></td><td>答辩文字材料</td></tr>
+              <tr><td><a href="../P60_同测试集论文对比与异同点_2026-06-05.md">P60 同测试集论文对比</a></td><td>完整实验依据</td></tr>
+              <tr><td><a href="../实验结论.md">实验结论</a></td><td>累计实验日志</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const buttons = Array.from(document.querySelectorAll(".nav button"));
+    const sections = Array.from(document.querySelectorAll(".section"));
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const target = button.dataset.target;
+        buttons.forEach((item) => item.classList.toggle("active", item === button));
+        sections.forEach((section) => section.classList.toggle("active", section.id === target));
+      });
+    });
+  </script>
+</body>
+</html>

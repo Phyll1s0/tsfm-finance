@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P85 Industry MoE Routing Heatmap</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17202a;
+      --muted: #52616f;
+      --line: #d8dee6;
+      --panel: #f8fafc;
+      --accent: #137c74;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: #ffffff;
+    }
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 40px;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: 28px;
+      line-height: 1.2;
+      margin: 0 0 8px;
+      letter-spacing: 0;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+      max-width: 920px;
+    }
+    .run {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 6px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 12px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 8px 7px;
+      vertical-align: middle;
+      overflow-wrap: anywhere;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #eef3f7;
+      z-index: 1;
+      text-align: left;
+      font-weight: 700;
+    }
+    .industry { width: 210px; font-weight: 650; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .gate { color: #102027; font-weight: 650; }
+    .note {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    @media (max-width: 760px) {
+      main { padding: 18px 12px 28px; }
+      table { font-size: 11px; }
+      th, td { padding: 6px 5px; }
+      .industry { width: 150px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>P85 行业感知 Transformer-MoE 路由热力图</h1>
+    <div class="subtitle">
+      每一行是一个一级行业/主题，每个 expert 列表示该行业样本在测试集上的平均 MoE gate 权重。
+      颜色越深代表该专家权重越高。这里展示的是 soft routing，不代表某个行业被硬分配给单一专家。
+    </div>
+    <div class="run">seed2026 / l1 / temp=0p7 / cdrop=0 / hgate=0 / h5</div>
+  </header>
+  <table>
+    <thead>
+      <tr>
+        <th>industry_l1</th>
+        <th>h</th>
+        <th>rows</th>
+        <th>pooled_spearman</th>
+        <th>dominant</th>
+        <th>spread</th>
+        <th>expert_0</th><th>expert_1</th><th>expert_2</th><th>expert_3</th><th>expert_4</th><th>expert_5</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class='industry'>C_manufacturing</td><td>5</td><td class='num'>106,223</td><td class='num'>0.0818</td><td>expert_3</td><td class='num'>0.0145</td><td class='gate num' style='background:rgb(154,216,224)'>0.170</td><td class='gate num' style='background:rgb(167,221,228)'>0.165</td><td class='gate num' style='background:rgb(180,226,232)'>0.159</td><td class='gate num' style='background:rgb(146,214,222)'>0.174</td><td class='gate num' style='background:rgb(176,224,231)'>0.161</td><td class='gate num' style='background:rgb(153,216,224)'>0.171</td></tr>
+<tr><td class='industry'>I_information_technology_services</td><td>5</td><td class='num'>15,493</td><td class='num'>0.0683</td><td>expert_3</td><td class='num'>0.0397</td><td class='gate num' style='background:rgb(147,214,222)'>0.173</td><td class='gate num' style='background:rgb(184,227,233)'>0.158</td><td class='gate num' style='background:rgb(213,237,242)'>0.145</td><td class='gate num' style='background:rgb(119,204,214)'>0.185</td><td class='gate num' style='background:rgb(154,216,224)'>0.170</td><td class='gate num' style='background:rgb(159,218,226)'>0.168</td></tr>
+<tr><td class='industry'>F_wholesale_retail</td><td>5</td><td class='num'>6,645</td><td class='num'>0.1028</td><td>expert_3</td><td class='num'>0.0544</td><td class='gate num' style='background:rgb(137,210,219)'>0.178</td><td class='gate num' style='background:rgb(210,236,241)'>0.147</td><td class='gate num' style='background:rgb(181,226,233)'>0.159</td><td class='gate num' style='background:rgb(82,191,203)'>0.201</td><td class='gate num' style='background:rgb(203,234,239)'>0.150</td><td class='gate num' style='background:rgb(164,220,227)'>0.166</td></tr>
+<tr><td class='industry'>D_utilities_power_heat_gas_water</td><td>5</td><td class='num'>5,549</td><td class='num'>0.0554</td><td>expert_5</td><td class='num'>0.0285</td><td class='gate num' style='background:rgb(165,220,228)'>0.166</td><td class='gate num' style='background:rgb(158,218,225)'>0.169</td><td class='gate num' style='background:rgb(150,215,223)'>0.172</td><td class='gate num' style='background:rgb(167,221,228)'>0.165</td><td class='gate num' style='background:rgb(202,233,239)'>0.150</td><td class='gate num' style='background:rgb(135,210,219)'>0.178</td></tr>
+<tr><td class='industry'>J_financials</td><td>5</td><td class='num'>5,527</td><td class='num'>0.0438</td><td>expert_0</td><td class='num'>0.0415</td><td class='gate num' style='background:rgb(123,205,215)'>0.184</td><td class='gate num' style='background:rgb(170,222,229)'>0.164</td><td class='gate num' style='background:rgb(221,240,244)'>0.142</td><td class='gate num' style='background:rgb(124,206,215)'>0.183</td><td class='gate num' style='background:rgb(179,225,232)'>0.160</td><td class='gate num' style='background:rgb(161,219,226)'>0.168</td></tr>
+<tr><td class='industry'>E_construction</td><td>5</td><td class='num'>4,917</td><td class='num'>0.1038</td><td>expert_3</td><td class='num'>0.0547</td><td class='gate num' style='background:rgb(170,222,229)'>0.164</td><td class='gate num' style='background:rgb(167,221,228)'>0.165</td><td class='gate num' style='background:rgb(223,240,245)'>0.141</td><td class='gate num' style='background:rgb(94,195,206)'>0.196</td><td class='gate num' style='background:rgb(179,225,232)'>0.160</td><td class='gate num' style='background:rgb(145,213,222)'>0.174</td></tr>
+<tr><td class='industry'>G_transport_storage_post</td><td>5</td><td class='num'>4,430</td><td class='num'>0.0263</td><td>expert_3</td><td class='num'>0.0352</td><td class='gate num' style='background:rgb(205,234,240)'>0.149</td><td class='gate num' style='background:rgb(160,218,226)'>0.168</td><td class='gate num' style='background:rgb(168,221,229)'>0.164</td><td class='gate num' style='background:rgb(122,205,215)'>0.184</td><td class='gate num' style='background:rgb(190,229,235)'>0.155</td><td class='gate num' style='background:rgb(131,208,218)'>0.180</td></tr>
+<tr><td class='industry'>B_mining</td><td>5</td><td class='num'>3,329</td><td class='num'>0.0616</td><td>expert_1</td><td class='num'>0.0251</td><td class='gate num' style='background:rgb(193,230,236)'>0.154</td><td class='gate num' style='background:rgb(134,209,218)'>0.179</td><td class='gate num' style='background:rgb(170,222,229)'>0.164</td><td class='gate num' style='background:rgb(169,222,229)'>0.164</td><td class='gate num' style='background:rgb(153,216,224)'>0.171</td><td class='gate num' style='background:rgb(158,218,226)'>0.169</td></tr>
+<tr><td class='industry'>N_water_environment_public_facilities</td><td>5</td><td class='num'>3,310</td><td class='num'>0.0828</td><td>expert_3</td><td class='num'>0.0231</td><td class='gate num' style='background:rgb(178,225,231)'>0.160</td><td class='gate num' style='background:rgb(152,215,224)'>0.171</td><td class='gate num' style='background:rgb(199,232,238)'>0.151</td><td class='gate num' style='background:rgb(145,213,222)'>0.174</td><td class='gate num' style='background:rgb(154,216,224)'>0.170</td><td class='gate num' style='background:rgb(149,215,223)'>0.173</td></tr>
+<tr><td class='industry'>L_leasing_business_services</td><td>5</td><td class='num'>2,758</td><td class='num'>0.0607</td><td>expert_3</td><td class='num'>0.0386</td><td class='gate num' style='background:rgb(171,222,229)'>0.163</td><td class='gate num' style='background:rgb(191,229,235)'>0.155</td><td class='gate num' style='background:rgb(151,215,223)'>0.172</td><td class='gate num' style='background:rgb(101,198,208)'>0.193</td><td class='gate num' style='background:rgb(181,226,232)'>0.159</td><td class='gate num' style='background:rgb(182,226,233)'>0.158</td></tr>
+<tr><td class='industry'>M_research_technical_services</td><td>5</td><td class='num'>2,218</td><td class='num'>0.0735</td><td>expert_3</td><td class='num'>0.0308</td><td class='gate num' style='background:rgb(194,230,236)'>0.154</td><td class='gate num' style='background:rgb(159,218,226)'>0.168</td><td class='gate num' style='background:rgb(178,225,231)'>0.160</td><td class='gate num' style='background:rgb(121,205,215)'>0.184</td><td class='gate num' style='background:rgb(174,223,230)'>0.162</td><td class='gate num' style='background:rgb(152,216,224)'>0.171</td></tr>
+<tr><td class='industry'>A_agriculture_forestry_livestock_fishery</td><td>5</td><td class='num'>1,110</td><td class='num'>0.1560</td><td>expert_3</td><td class='num'>0.0148</td><td class='gate num' style='background:rgb(181,226,233)'>0.159</td><td class='gate num' style='background:rgb(155,217,225)'>0.170</td><td class='gate num' style='background:rgb(150,215,223)'>0.172</td><td class='gate num' style='background:rgb(146,214,222)'>0.174</td><td class='gate num' style='background:rgb(179,225,232)'>0.160</td><td class='gate num' style='background:rgb(165,220,228)'>0.166</td></tr>
+<tr><td class='industry'>R_culture_sports_entertainment</td><td>5</td><td class='num'>1,110</td><td class='num'>0.1127</td><td>expert_5</td><td class='num'>0.0430</td><td class='gate num' style='background:rgb(195,231,237)'>0.153</td><td class='gate num' style='background:rgb(164,220,227)'>0.166</td><td class='gate num' style='background:rgb(216,238,243)'>0.144</td><td class='gate num' style='background:rgb(118,204,214)'>0.186</td><td class='gate num' style='background:rgb(168,221,229)'>0.164</td><td class='gate num' style='background:rgb(115,203,213)'>0.187</td></tr>
+<tr><td class='industry'>P_education</td><td>5</td><td class='num'>1,109</td><td class='num'>0.0139</td><td>expert_0</td><td class='num'>0.0440</td><td class='gate num' style='background:rgb(103,198,209)'>0.192</td><td class='gate num' style='background:rgb(162,219,227)'>0.167</td><td class='gate num' style='background:rgb(207,235,240)'>0.148</td><td class='gate num' style='background:rgb(163,220,227)'>0.167</td><td class='gate num' style='background:rgb(185,227,233)'>0.157</td><td class='gate num' style='background:rgb(158,218,226)'>0.169</td></tr>
+<tr><td class='industry'>K_real_estate</td><td>5</td><td class='num'>1,098</td><td class='num'>0.0462</td><td>expert_1</td><td class='num'>0.0454</td><td class='gate num' style='background:rgb(137,210,219)'>0.178</td><td class='gate num' style='background:rgb(120,204,214)'>0.185</td><td class='gate num' style='background:rgb(226,242,246)'>0.140</td><td class='gate num' style='background:rgb(197,231,237)'>0.152</td><td class='gate num' style='background:rgb(128,207,217)'>0.181</td><td class='gate num' style='background:rgb(169,222,229)'>0.164</td></tr>
+<tr><td class='industry'>H_accommodation_catering</td><td>5</td><td class='num'>555</td><td class='num'>0.2095</td><td>expert_3</td><td class='num'>0.0586</td><td class='gate num' style='background:rgb(167,221,228)'>0.165</td><td class='gate num' style='background:rgb(232,244,248)'>0.137</td><td class='gate num' style='background:rgb(180,226,232)'>0.159</td><td class='gate num' style='background:rgb(94,195,206)'>0.196</td><td class='gate num' style='background:rgb(165,220,228)'>0.166</td><td class='gate num' style='background:rgb(139,211,220)'>0.177</td></tr>
+<tr><td class='industry'>S_conglomerate</td><td>5</td><td class='num'>554</td><td class='num'>0.1812</td><td>expert_3</td><td class='num'>0.0529</td><td class='gate num' style='background:rgb(167,221,228)'>0.165</td><td class='gate num' style='background:rgb(202,233,239)'>0.150</td><td class='gate num' style='background:rgb(196,231,237)'>0.153</td><td class='gate num' style='background:rgb(78,190,202)'>0.203</td><td class='gate num' style='background:rgb(174,223,230)'>0.162</td><td class='gate num' style='background:rgb(161,219,226)'>0.168</td></tr>
+    </tbody>
+  </table>
+  <div class="note">
+    pooled_spearman 只是行业内 pooled test rows 的解释统计，不等同于正式 benchmark 使用的 date-mean RankIC。
+    正式模型优劣仍以 P85 tuning report 和 same-seed P83/P84 对照为准。
+  </div>
+</main>
+</body>
+</html>

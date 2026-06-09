@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>P55 ETF Watchlist Scorer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --surface-2: #eef3f1;
+      --ink: #17212b;
+      --muted: #5e6d75;
+      --line: #d5dfdc;
+      --green: #146b53;
+      --blue: #255f88;
+      --amber: #8a671c;
+      --red: #9d3f4a;
+      --violet: #66528a;
+      --green-soft: #e6f4ef;
+      --blue-soft: #e8f1f8;
+      --amber-soft: #fff6df;
+      --red-soft: #fff0f1;
+      --violet-soft: #f0edf7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+    button { font: inherit; }
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 282px minmax(0, 1fr);
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 20px 16px;
+      border-right: 1px solid var(--line);
+      background: var(--surface);
+      display: grid;
+      align-content: start;
+      gap: 16px;
+    }
+    .brand {
+      display: grid;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand strong {
+      font-size: 19px;
+      line-height: 1.2;
+    }
+    .brand span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .nav {
+      display: grid;
+      gap: 7px;
+    }
+    .nav button {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      padding: 0 12px;
+      border-radius: 6px;
+    }
+    .nav button.active {
+      border-color: #9ecbbf;
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 760;
+    }
+    .side-note {
+      border: 1px solid #e3cc88;
+      background: var(--amber-soft);
+      color: #6f5014;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.55;
+      border-radius: 6px;
+    }
+    .links {
+      display: grid;
+      gap: 7px;
+    }
+    .links a {
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 740;
+      text-decoration: none;
+    }
+    main {
+      min-width: 0;
+      display: grid;
+      align-content: start;
+      gap: 14px;
+      padding: 20px;
+    }
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+      padding: 18px 0 4px;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 {
+      font-size: 28px;
+      line-height: 1.16;
+      max-width: 920px;
+    }
+    h2 {
+      font-size: 18px;
+      line-height: 1.25;
+    }
+    h3 {
+      font-size: 14px;
+      line-height: 1.3;
+    }
+    .lead {
+      margin-top: 10px;
+      max-width: 980px;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+    .stamp {
+      min-width: 210px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 12px;
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .section {
+      display: none;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+    .section.active {
+      display: grid;
+      gap: 14px;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .metric {
+      min-height: 120px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      display: grid;
+      align-content: space-between;
+      gap: 10px;
+    }
+    .metric.good { border-color: #b7d6ca; background: #f5fbf7; }
+    .metric.warn { border-color: #e7d39c; background: #fffaf0; }
+    .metric.bad { border-color: #e8c0c7; background: #fff6f7; }
+    .label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 760;
+      text-transform: uppercase;
+    }
+    .value {
+      font-size: 28px;
+      line-height: 1;
+      font-weight: 820;
+      color: var(--ink);
+    }
+    .foot {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      min-width: 0;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 720;
+      white-space: nowrap;
+    }
+    .risk-normal { color: var(--green); border-color: #aad4c5; background: var(--green-soft); }
+    .risk-warning { color: var(--amber); border-color: #e3cc88; background: var(--amber-soft); }
+    .risk-high { color: var(--red); border-color: #e6b6bd; background: var(--red-soft); }
+    .bar-list {
+      display: grid;
+      gap: 10px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: minmax(150px, 0.9fr) minmax(0, 1fr) 76px;
+      gap: 10px;
+      align-items: center;
+      min-height: 28px;
+    }
+    .bar-label {
+      color: var(--ink);
+      font-size: 13px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .bar-track {
+      height: 12px;
+      background: #e8eeec;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      width: var(--w);
+      height: 100%;
+      background: var(--c);
+      border-radius: inherit;
+    }
+    .bar-value {
+      text-align: right;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+      background: #f7faf9;
+    }
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .name-cell {
+      display: grid;
+      gap: 3px;
+    }
+    .name-cell strong {
+      font-size: 13px;
+      line-height: 1.25;
+    }
+    .name-cell span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.25;
+    }
+    .insight-list {
+      display: grid;
+      gap: 10px;
+    }
+    .insight {
+      border-left: 4px solid var(--blue);
+      background: #f7faf9;
+      padding: 10px 12px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 13px;
+    }
+    .insight strong {
+      color: var(--ink);
+    }
+    @media (max-width: 980px) {
+      .app {
+        display: block;
+      }
+      aside {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .nav {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      main {
+        padding: 16px;
+      }
+      header {
+        grid-template-columns: 1fr;
+      }
+      .stamp {
+        min-width: 0;
+      }
+      .metric-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 620px) {
+      .nav {
+        grid-template-columns: 1fr 1fr;
+      }
+      h1 {
+        font-size: 23px;
+      }
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+      .bar-row {
+        grid-template-columns: 1fr;
+        gap: 5px;
+      }
+      .bar-value {
+        text-align: left;
+      }
+      table {
+        font-size: 11px;
+      }
+      th, td {
+        padding: 8px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <strong>FinLite P55 ETF</strong>
+        <span>个人关注池 ETF/fund 覆盖、主题条件化 rank adapter 与风险标记。</span>
+      </div>
+      <nav class="nav" aria-label="P55 sections">
+        <button class="active" data-target="overview">总览</button>
+        <button data-target="candidates">候选</button>
+        <button data-target="themes">主题</button>
+        <button data-target="boundary">边界</button>
+      </nav>
+      <div class="side-note">
+        P55 是 ETF 专用部署覆盖层，不是完整 P53 token 模型重训；候选只代表横截面研究排序。
+      </div>
+      <div class="links">
+        <a href="p70_h12_residual_adapter_demo.html">P70 h12 benchmark</a>
+        <a href="../results/metrics/p55_etf_specific_scorer_report.md">P55 standard 报告</a>
+        <a href="../results/metrics/p55_etf_specific_scorer_purged_report.md">P55 purged 报告</a>
+        <a href="../results/scores/p55_etf_specific_scorer_purged_latest_consensus_scores.csv">P55 strict 最新评分</a>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <h1>ETF/fund 不能硬套股票模型：P55 单独训练关注池评分器</h1>
+          <p class="lead">P54 的 all-A 部署层覆盖股票，但用户关注池 55 个代码里有 37 个 ETF/fund。P55 使用 yfinance ETF 日线 K线特征，加入 ETF 主题条件化信息，输出 h5/h20/h30 consensus 排名和风险标记。</p>
+        </div>
+        <div class="stamp">
+          数据口径：37 个 ETF/fund，latest as-of 2026-06-03；strict purged test h5/h20/h30=543/528/518 dates。
+        </div>
+      </header>
+
+      <section class="section active" id="overview">
+        <div class="metric-grid">
+          <article class="metric good">
+            <div class="label">covered ETF/fund</div>
+            <div class="value">37/37</div>
+            <div class="foot">修复 P54 对用户 ETF/fund 覆盖为 0 的缺口</div>
+          </article>
+          <article class="metric good">
+            <div class="label">h20 RankIC</div>
+            <div class="value">0.078112</div>
+            <div class="foot">purged split，高于 trend_strength_20 0.031690</div>
+          </article>
+          <article class="metric good">
+            <div class="label">h30 RankIC</div>
+            <div class="value">0.070948</div>
+            <div class="foot">purged split，高于 low_vol_20 0.022965</div>
+          </article>
+          <article class="metric warn">
+            <div class="label">theme groups</div>
+            <div class="value">9</div>
+            <div class="foot">由细分 ETF 主题压缩，减少身份标签式过拟合</div>
+          </article>
+        </div>
+        <div class="grid-2">
+          <article class="panel">
+            <div class="panel-head">
+            <h2>同测试集 RankIC</h2>
+              <span class="chip">purged</span>
+            </div>
+            <div class="bar-list" id="rankicChart"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>简单因子对照</h2>
+              <span class="chip">h20</span>
+            </div>
+            <div class="bar-list" id="baselineChart"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="candidates">
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Latest ETF Consensus Top 12</h2>
+            <span class="chip">2026-06-03</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th class="num">rank</th>
+                <th>ETF</th>
+                <th>coarse theme</th>
+                <th class="num">score</th>
+                <th class="num">h5</th>
+                <th class="num">h20</th>
+                <th class="num">h30</th>
+                <th>risk</th>
+              </tr>
+            </thead>
+            <tbody id="candidateRows"></tbody>
+          </table>
+        </article>
+      </section>
+
+      <section class="section" id="themes">
+        <div class="grid-2">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>关注池主题覆盖</h2>
+              <span class="chip">37 ETF/fund</span>
+            </div>
+            <div class="bar-list" id="themeChart"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>每个主题的靠前候选</h2>
+              <span class="chip">top by theme</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>theme</th>
+                  <th>best ETF</th>
+                  <th class="num">rank</th>
+                  <th>risk</th>
+                </tr>
+              </thead>
+              <tbody id="themeRows"></tbody>
+            </table>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="boundary">
+        <div class="grid-2">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>可以写进报告的结论</h2>
+              <span class="chip risk-normal">positive</span>
+            </div>
+            <div class="insight-list">
+              <div class="insight"><strong>覆盖修复：</strong>P55 让 37 个 ETF/fund 有独立分数，不再把股票模型硬套到基金标的。</div>
+              <div class="insight"><strong>主题条件化：</strong>ETF 细分主题被压缩为 9 个粗主题，既保留行业叙事，也避免每只 ETF 一个身份标签。</div>
+              <div class="insight"><strong>同测试集对照：</strong>h5/h20/h30 RankIC 均高于 trend、momentum、low-vol、reversal 等简单 ETF 因子。</div>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>必须保守表述的边界</h2>
+              <span class="chip risk-warning">caveat</span>
+            </div>
+            <div class="insight-list">
+              <div class="insight"><strong>不是完整 P53 重训：</strong>P55 是轻量 rank adapter，不能说已经训练出 ETF 版大型 token foundation model。</div>
+              <div class="insight"><strong>不是投资建议：</strong>latest consensus 是研究候选，仍要等 P39b 回填真实 h5/h20/h30 收益。</div>
+              <div class="insight"><strong>风险标记有效：</strong>排名靠前但带 `recent_weakness` 或 `high_volatility` 的 ETF，不应被包装成无条件买入。</div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const colors = {
+      green: "#146b53",
+      blue: "#255f88",
+      amber: "#8a671c",
+      red: "#9d3f4a",
+      violet: "#66528a"
+    };
+
+    const rankic = [
+      ["h5 P55 ETF adapter", 0.034743, colors.green],
+      ["h20 P55 ETF adapter", 0.078112, colors.green],
+      ["h30 P55 ETF adapter", 0.070948, colors.green]
+    ];
+
+    const baselines = [
+      ["P55 ETF adapter", 0.078112, colors.green],
+      ["trend_strength_20", 0.031690, colors.blue],
+      ["momentum_20", 0.026353, colors.violet],
+      ["low_vol_20", 0.004376, colors.amber],
+      ["reversal_20", -0.026353, colors.red]
+    ];
+
+    const themes = [
+      ["ai_tech", 11, colors.green],
+      ["broad_beta", 7, colors.blue],
+      ["commodity_cycle", 6, colors.amber],
+      ["global_tech", 3, colors.violet],
+      ["healthcare", 3, colors.red],
+      ["defense", 2, colors.blue],
+      ["new_energy", 2, colors.green],
+      ["finance", 2, colors.amber],
+      ["digital_consumer", 1, colors.violet]
+    ];
+
+    const candidates = [
+      [1, "159740.SZ", "大成恒生科技ETF", "hk_tech_etf", "global_tech", 0.444444, 1, 2, 6, "normal"],
+      [2, "516020.SS", "华宝中证细分化工产业主题ETF", "chemical_etf", "commodity_cycle", 0.351852, 13, 3, 3, "recent_weakness"],
+      [3, "512710.SS", "富国中证军工龙头ETF", "military_leader_etf", "defense", 0.342593, 8, 7, 5, "recent_weakness"],
+      [4, "516800.SS", "华宝中证智能制造ETF", "intelligent_manufacturing_etf", "ai_tech", 0.342593, 2, 6, 12, "normal"],
+      [5, "159350.SZ", "富国深证50ETF", "szse50_etf", "broad_beta", 0.324074, 7, 4, 11, "normal"],
+      [6, "159869.SZ", "华夏中证动漫游戏ETF", "game_etf", "digital_consumer", 0.296296, 23, 1, 1, "recent_weakness"],
+      [6, "512400.SS", "南方中证申万有色金属ETF", "nonferrous_metals_etf", "commodity_cycle", 0.296296, 6, 11, 8, "normal"],
+      [8, "518680.SS", "富国上海金ETF", "gold_etf", "commodity_cycle", 0.240741, 19, 8, 4, "normal"],
+      [9, "588760.SS", "广发上证科创板人工智能ETF", "star_ai_etf", "ai_tech", 0.212963, 5, 14, 15, "high_volatility"],
+      [10, "159755.SZ", "广发国证新能源车电池ETF", "ev_battery_etf", "new_energy", 0.194444, 24, 10, 2, "recent_weakness"],
+      [11, "588080.SS", "易方达上证科创板50ETF", "star50_etf", "ai_tech", 0.185185, 3, 12, 22, "high_volatility"],
+      [12, "159309.SZ", "汇添富中证油气资源ETF", "oil_gas_etf", "commodity_cycle", 0.138889, 26, 9, 7, "normal"]
+    ];
+
+    function fmt(value) {
+      return Number(value).toFixed(6);
+    }
+
+    function riskClass(risk) {
+      if (risk === "normal") return "risk-normal";
+      if (risk === "high_volatility") return "risk-high";
+      return "risk-warning";
+    }
+
+    function renderBars(target, rows, maxValue, allowNegative = false) {
+      const maxAbs = allowNegative ? Math.max(...rows.map(([, value]) => Math.abs(value))) : maxValue;
+      document.getElementById(target).innerHTML = rows.map(([label, value, color]) => {
+        const width = Math.max(2, Math.round((Math.abs(value) / maxAbs) * 100));
+        return `
+          <div class="bar-row">
+            <div class="bar-label">${label}</div>
+            <div class="bar-track"><div class="bar-fill" style="--w:${width}%;--c:${color}"></div></div>
+            <div class="bar-value">${fmt(value)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCandidates() {
+      document.getElementById("candidateRows").innerHTML = candidates.map(([rank, symbol, name, fineTheme, theme, score, h5, h20, h30, risk]) => `
+        <tr>
+          <td class="num">${rank}</td>
+          <td><div class="name-cell"><strong>${name}</strong><span>${symbol} · ${fineTheme}</span></div></td>
+          <td>${theme}</td>
+          <td class="num">${fmt(score)}</td>
+          <td class="num">${h5}</td>
+          <td class="num">${h20}</td>
+          <td class="num">${h30}</td>
+          <td><span class="chip ${riskClass(risk)}">${risk}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderThemeRows() {
+      const best = new Map();
+      candidates.forEach(([rank, symbol, name, , theme, , , , , risk]) => {
+        if (!best.has(theme) || rank < best.get(theme).rank) {
+          best.set(theme, { rank, symbol, name, risk });
+        }
+      });
+      document.getElementById("themeRows").innerHTML = Array.from(best.entries()).map(([theme, row]) => `
+        <tr>
+          <td>${theme}</td>
+          <td><div class="name-cell"><strong>${row.name}</strong><span>${row.symbol}</span></div></td>
+          <td class="num">${row.rank}</td>
+          <td><span class="chip ${riskClass(row.risk)}">${row.risk}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function activate(target) {
+      document.querySelectorAll(".section").forEach(section => {
+        section.classList.toggle("active", section.id === target);
+      });
+      document.querySelectorAll(".nav button").forEach(button => {
+        button.classList.toggle("active", button.dataset.target === target);
+      });
+    }
+
+    document.querySelectorAll(".nav button").forEach(button => {
+      button.addEventListener("click", () => activate(button.dataset.target));
+    });
+
+    renderBars("rankicChart", rankic, 0.08);
+    renderBars("baselineChart", baselines, 0.08, true);
+    renderBars("themeChart", themes, 11);
+    renderCandidates();
+    renderThemeRows();
+  </script>
+</body>
+</html>

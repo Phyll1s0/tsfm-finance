@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>P36 全 A 金融 TSFM 研究 Demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-2: #eef3f7;
+      --ink: #14212b;
+      --muted: #667582;
+      --line: #d6e0e8;
+      --blue: #1f5e99;
+      --green: #14745a;
+      --amber: #9a6414;
+      --red: #ad3f4d;
+      --violet: #6351a6;
+      --shadow: 0 14px 34px rgba(20, 33, 43, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+    button { font: inherit; }
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 292px minmax(0, 1fr);
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: #fff;
+      border-right: 1px solid var(--line);
+      padding: 22px 18px;
+      display: grid;
+      align-content: start;
+      gap: 16px;
+    }
+    .brand { display: grid; gap: 8px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .brand strong { font-size: 20px; line-height: 1.2; }
+    .brand span, .muted { color: var(--muted); }
+    .brand span { font-size: 12px; line-height: 1.55; }
+    .nav { display: grid; gap: 8px; }
+    .nav button {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+    .nav button.active { border-color: #b7d7cb; background: #eff8f3; color: var(--green); font-weight: 760; }
+    .note {
+      border: 1px solid #e2c98c;
+      background: #fffaf0;
+      color: #715013;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    main { min-width: 0; padding: 22px; display: grid; gap: 16px; align-content: start; }
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+    }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 28px; line-height: 1.15; }
+    h2 { font-size: 18px; line-height: 1.25; }
+    h3 { font-size: 14px; line-height: 1.25; }
+    .lead { margin-top: 8px; max-width: 880px; color: var(--muted); line-height: 1.55; }
+    .stamp {
+      min-width: 214px;
+      border: 1px solid #b7d7cb;
+      background: #eff8f3;
+      color: #0f6048;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .metric-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .metric {
+      min-height: 112px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: grid;
+      align-content: space-between;
+      gap: 9px;
+    }
+    .metric .label { color: var(--muted); font-size: 12px; }
+    .metric .value { font-size: 24px; line-height: 1; font-weight: 820; }
+    .metric .hint { color: var(--muted); font-size: 11px; line-height: 1.35; }
+    .panel {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .section { display: none; gap: 14px; }
+    .section.active { display: grid; }
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 7px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 760; background: #f7fafc; }
+    td:first-child, th:first-child { padding-left: 9px; }
+    .subhead { display: flex; justify-content: space-between; gap: 12px; align-items: end; margin-bottom: 10px; }
+    .subhead p { color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .scale-chart { display: grid; gap: 8px; margin-top: 10px; }
+    .scale-row {
+      display: grid;
+      grid-template-columns: 58px repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+    }
+    .scale-row span {
+      min-height: 26px;
+      border: 1px solid #cbd8e3;
+      background: linear-gradient(90deg, #cde7dc var(--w), #f4f7fa var(--w));
+      padding: 5px 7px;
+      font-variant-numeric: tabular-nums;
+    }
+    .tabs { display: inline-grid; grid-auto-flow: column; border: 1px solid var(--line); }
+    .tabs button {
+      min-height: 36px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      background: #fff;
+      padding: 0 12px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .tabs button:last-child { border-right: 0; }
+    .tabs button.active { background: #e8f1f8; color: var(--blue); font-weight: 760; }
+    .candidate-table-wrap { overflow: auto; max-height: 590px; border: 1px solid var(--line); }
+    .candidate-table-wrap table { min-width: 980px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      border: 1px solid #cbd8e3;
+      background: #f6f9fb;
+      color: #385166;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .story { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .story-step {
+      min-height: 150px;
+      border: 1px solid var(--line);
+      background: #fbfcfd;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+    .story-step b { color: var(--blue); font-size: 12px; }
+    .story-step strong { font-size: 14px; line-height: 1.25; }
+    .story-step p { color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .bar-list { display: grid; gap: 9px; }
+    .bar-row { display: grid; grid-template-columns: 112px 1fr 40px; gap: 8px; align-items: center; font-size: 12px; }
+    .bar-track { height: 12px; border: 1px solid var(--line); background: #eef3f7; }
+    .bar-fill { height: 100%; background: #8bc8ae; }
+    .risk-card {
+      border-left: 3px solid var(--red);
+      background: #fff7f8;
+      padding: 11px 12px;
+      color: #74313a;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    @media (max-width: 1080px) {
+      .app { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; }
+      .nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      header, .grid-2, .grid-3, .story { grid-template-columns: 1fr; }
+      .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      main { padding: 14px; }
+      aside { padding: 14px; }
+      .metric-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 23px; }
+      .nav { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <strong>FinLite All-A TSFM</strong>
+        <span>从全 A 规模效应到最新候选排序的机器学习大作业展示页</span>
+      </div>
+      <nav class="nav" aria-label="Demo sections">
+        <button class="active" data-section="overview">总览</button>
+        <button data-section="benchmark">标准 Benchmark</button>
+        <button data-section="candidates">最新候选</button>
+        <button data-section="audit">过滤审计</button>
+        <button data-section="story">创新主线</button>
+      </nav>
+      <div class="note">研究演示，不构成投资建议。模型输出是排序信号，不是保证涨跌的交易指令。</div>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <h1>全 A 金融 TSFM 研究 Demo：排序信号、市场结构和可交易过滤</h1>
+          <p class="lead">P36 聚合 P30-P35：先证明扩大股票池带来规模效应，再验证非线性 K线 regime、frozen-tail 稳健性、板块中性化和成本感知部署，最后输出最新研究候选。</p>
+        </div>
+        <div class="stamp">
+          <b>latest scoring</b><br />
+          2026-06-03<br />
+          SSH / 3000-pool / 2991 scored
+        </div>
+      </header>
+
+      <section class="metric-grid">
+        <div class="metric"><div class="label">全 A 数据规模</div><div class="value">5108</div><div class="hint">成功合并股票，9,898,274 行 OHLCV</div></div>
+        <div class="metric"><div class="label">最强 h20 RankIC</div><div class="value">0.1298</div><div class="hint">P31b 3000 HGB direct</div></div>
+        <div class="metric"><div class="label">Frozen h20 RankIC</div><div class="value">0.0918</div><div class="hint">尾段审计仍超过 Ridge</div></div>
+        <div class="metric"><div class="label">可评分标的</div><div class="value">2991</div><div class="hint">P34 latest scoring</div></div>
+        <div class="metric"><div class="label">过滤通过率</div><div class="value">87.8%</div><div class="hint">2627 / 2991 通过 P35</div></div>
+      </section>
+
+      <section id="overview" class="section active">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="subhead"><h2>规模效应曲线</h2><p>Ridge baseline，按股票池规模比较 RankIC</p></div>
+            <div class="pill-row"><span class="pill">h5</span><span class="pill">h20</span><span class="pill">h30</span></div>
+            <div class="scale-chart">
+            <div class="scale-row">
+              <b>50</b>
+              <span style="--w:66.1%">0.068</span>
+              <span style="--w:66.8%">0.068</span>
+              <span style="--w:56.5%">0.058</span>
+            </div>
+            
+
+            <div class="scale-row">
+              <b>100</b>
+              <span style="--w:70.2%">0.072</span>
+              <span style="--w:65.5%">0.067</span>
+              <span style="--w:56.1%">0.057</span>
+            </div>
+            
+
+            <div class="scale-row">
+              <b>300</b>
+              <span style="--w:82.5%">0.084</span>
+              <span style="--w:84.3%">0.086</span>
+              <span style="--w:72.1%">0.074</span>
+            </div>
+            
+
+            <div class="scale-row">
+              <b>1000</b>
+              <span style="--w:87.5%">0.090</span>
+              <span style="--w:100.0%">0.102</span>
+              <span style="--w:95.3%">0.098</span>
+            </div>
+            
+
+            <div class="scale-row">
+              <b>3000</b>
+              <span style="--w:81.8%">0.084</span>
+              <span style="--w:95.0%">0.097</span>
+              <span style="--w:90.7%">0.093</span>
+            </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="subhead"><h2>部署选择器</h2><p>用板块中性 RankIC 与成本后净收益共同决定模型</p></div>
+            <table><thead><tr><th>horizon</th><th>selected model</th><th>neutral RankIC</th><th>net</th><th>turnover</th></tr></thead><tbody><tr><td>h5</td><td>global_hgb</td><td>0.085502</td><td>0.007883</td><td>0.920</td></tr>
+<tr><td>h20</td><td>board_moe_hgb</td><td>0.107314</td><td>0.026935</td><td>0.636</td></tr>
+<tr><td>h30</td><td>board_moe_hgb</td><td>0.106011</td><td>0.039526</td><td>0.604</td></tr></tbody></table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="subhead"><h2>当前结论</h2><p>老师能带走的知识点</p></div>
+          <div class="story">
+            <div class="story-step"><b>P30</b><strong>规模不是装饰</strong><p>从个人观察池扩展到全 A，1000/3000 档 RankIC 明显更稳。</p></div>
+            <div class="story-step"><b>P31</b><strong>非线性 K线 regime</strong><p>HGB direct 在 h5/h20/h30 超过 Ridge，中线提升最大。</p></div>
+            <div class="story-step"><b>P32</b><strong>尾段审计</strong><p>frozen-tail 中 h20/h30 仍保持优势，降低窗口偶然性。</p></div>
+            <div class="story-step"><b>P33</b><strong>板块中性化</strong><p>Global HGB 中性化后仍强，说明不是只押板块 beta。</p></div>
+            <div class="story-step"><b>P34</b><strong>最新研究排序</strong><p>把 selector 用到 2026-06-03 最新全 A 3000 池。</p></div>
+            <div class="story-step"><b>P35</b><strong>可交易过滤</strong><p>剔除 ST、低流动性、低价和滞后日期，让 demo 更严谨。</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="benchmark" class="section">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="subhead"><h2>P30 Scale Benchmark</h2><p>同协议 Ridge baseline</p></div>
+            <table><thead><tr><th>scale</th><th>h5</th><th>h20</th><th>h30</th></tr></thead><tbody><tr><td>50</td><td>0.067691</td><td>0.068398</td><td>0.057886</td></tr>
+<tr><td>100</td><td>0.071898</td><td>0.067057</td><td>0.057399</td></tr>
+<tr><td>300</td><td>0.084421</td><td>0.086298</td><td>0.073827</td></tr>
+<tr><td>1000</td><td>0.089603</td><td>0.102377</td><td>0.097611</td></tr>
+<tr><td>3000</td><td>0.083793</td><td>0.097279</td><td>0.092842</td></tr></tbody></table>
+          </div>
+          <div class="panel">
+            <div class="subhead"><h2>P31/P31b Nonlinear Lift</h2><p>HGB direct vs Ridge</p></div>
+            <table><thead><tr><th>stage</th><th>h</th><th>Ridge</th><th>HGB</th><th>lift</th><th>note</th></tr></thead><tbody><tr><td>P31 1000</td><td>h5</td><td>0.086720</td><td>0.101840</td><td>+0.015120</td><td>nonlinear K-line regime works</td></tr>
+<tr><td>P31 1000</td><td>h20</td><td>0.102838</td><td>0.136399</td><td>+0.033561</td><td>strongest nonlinear lift</td></tr>
+<tr><td>P31 1000</td><td>h30</td><td>0.098613</td><td>0.122667</td><td>+0.024054</td><td>medium-line lift</td></tr>
+<tr><td>P31b 3000</td><td>h5</td><td>0.081353</td><td>0.087006</td><td>+0.005653</td><td>scales to 3000 pool</td></tr>
+<tr><td>P31b 3000</td><td>h20</td><td>0.104306</td><td>0.129826</td><td>+0.025520</td><td>best production horizon</td></tr>
+<tr><td>P31b 3000</td><td>h30</td><td>0.097451</td><td>0.116184</td><td>+0.018733</td><td>stable lift</td></tr></tbody></table>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="subhead"><h2>P32 Frozen-tail Audit</h2><p>测试尾段 RankIC</p></div>
+            <table><thead><tr><th>h</th><th>Ridge</th><th>HGB</th><th>lift</th></tr></thead><tbody><tr><td>h5</td><td>0.069210</td><td>0.071377</td><td>+0.002167</td></tr>
+<tr><td>h20</td><td>0.067051</td><td>0.091826</td><td>+0.024775</td></tr>
+<tr><td>h30</td><td>0.061728</td><td>0.083584</td><td>+0.021856</td></tr></tbody></table>
+          </div>
+          <div class="panel">
+            <div class="subhead"><h2>P33 Cost-aware Selector</h2><p>预测强度与部署成本一起看</p></div>
+            <table><thead><tr><th>h</th><th>selected</th><th>neutral RankIC</th><th>net</th><th>turnover</th></tr></thead><tbody><tr><td>h5</td><td>global_hgb</td><td>0.085502</td><td>0.007883</td><td>0.920</td></tr>
+<tr><td>h20</td><td>board_moe_hgb</td><td>0.107314</td><td>0.026935</td><td>0.636</td></tr>
+<tr><td>h30</td><td>board_moe_hgb</td><td>0.106011</td><td>0.039526</td><td>0.604</td></tr></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <section id="candidates" class="section">
+        <div class="panel">
+          <div class="subhead">
+            <div><h2>最新研究候选</h2><p>Filtered Top 保留原始强信号；Board-balanced Top 限制单一板块集中。</p></div>
+            <div class="tabs">
+              <button class="active" data-list="filtered">Filtered Top</button>
+              <button data-list="balanced">Board-balanced</button>
+            </div>
+          </div>
+          <div class="candidate-table-wrap">
+            <table id="candidateTable">
+              <thead><tr><th>rank</th><th>P34</th><th>symbol</th><th>name</th><th>board</th><th>date</th><th>close</th><th>amount</th><th>percentile</th><th>h5</th><th>h20</th><th>h30</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="audit" class="section">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="subhead"><h2>P35 Rejection Reasons</h2><p>2991 个 P34 可评分标的中 364 个被剔除</p></div>
+            <table><thead><tr><th>reason</th><th>count</th></tr></thead><tbody><tr><td>low_liquidity</td><td>178</td></tr>
+<tr><td>st_or_delisting_risk</td><td>146</td></tr>
+<tr><td>low_price</td><td>122</td></tr>
+<tr><td>stale_latest_date</td><td>6</td></tr></tbody></table>
+          </div>
+          <div class="panel">
+            <div class="subhead"><h2>Original Top 30 Removed</h2><p>高分但不适合作为研究候选的风险标的</p></div>
+            <table><thead><tr><th>P34 rank</th><th>symbol</th><th>name</th><th>reason</th></tr></thead><tbody><tr><td>12</td><td>688022.SS</td><td>ST瀚川</td><td>ST + low liquidity</td></tr>
+<tr><td>18</td><td>300352.SZ</td><td>ST信源</td><td>ST</td></tr>
+<tr><td>21</td><td>601010.SS</td><td>ST文峰</td><td>ST + low price</td></tr></tbody></table>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="subhead"><h2>Filtered Top Board Mix</h2><p>强信号集中在创业板和科创板</p></div>
+            <div id="filteredBars" class="bar-list"></div>
+          </div>
+          <div class="panel">
+            <div class="subhead"><h2>Board-balanced Mix</h2><p>每个 board 最多 6 只</p></div>
+            <div id="balancedBars" class="bar-list"></div>
+          </div>
+        </div>
+        <div class="risk-card">P35 说明了一个很重要的金融机器学习事实：模型的高分并不等价于可执行交易。异常交易状态、高波动和流动性不足会污染排序结果，部署层规则本身就是项目创新的一部分。</div>
+      </section>
+
+      <section id="story" class="section">
+        <div class="panel">
+          <div class="subhead"><h2>和 TimesFM / Chronos / Kronos 的异同</h2><p>报告中可以重点讲的三点</p></div>
+          <div class="grid-3">
+            <div class="story-step"><b>不同 1</b><strong>任务目标不同</strong><p>TimesFM/Chronos 主要做序列未来值预测；我们把目标改成横截面收益排序，用 RankIC、成本后净收益和换手率评价。</p></div>
+            <div class="story-step"><b>不同 2</b><strong>数据结构不同</strong><p>Kronos 更强调 K线 token/价格行为建模；我们在有限算力下使用 K线特征、非线性 ranker 和板块专家近似金融结构。</p></div>
+            <div class="story-step"><b>不同 3</b><strong>部署审计不同</strong><p>论文通常强调 benchmark 分数；我们额外加入 frozen-tail、board-neutral、cost-aware 和 tradability-aware 审计。</p></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="subhead"><h2>最终创新点表达</h2><p>一句话版本</p></div>
+          <p class="lead">在有限算力下，我们没有从零训练大模型，而是把金融 TSFM 思想改造成“全 A 横截面排序系统”：用规模扩容获得泛化，用非线性 K线 regime 提升排序，用板块中性和成本约束审计泛化，再用可交易过滤把模型输出变成可解释的研究候选。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    const payload = {"filtered": [{"rank": "1", "p34Rank": "1", "symbol": "300427.SZ", "name": "红相股份", "board": "sz_chinext", "date": "2026-06-03", "close": "7.60", "amount": "9.82亿", "pct": "100.00%", "h5": "3", "h20": "2", "h30": "5"}, {"rank": "2", "p34Rank": "2", "symbol": "300051.SZ", "name": "琏升科技", "board": "sz_chinext", "date": "2026-06-03", "close": "11.02", "amount": "2.15亿", "pct": "99.97%", "h5": "36", "h20": "17", "h30": "4"}, {"rank": "3", "p34Rank": "3", "symbol": "300290.SZ", "name": "荣科科技", "board": "sz_chinext", "date": "2026-06-03", "close": "10.26", "amount": "2.52亿", "pct": "99.93%", "h5": "72", "h20": "20", "h30": "7"}, {"rank": "4", "p34Rank": "4", "symbol": "300254.SZ", "name": "仟源医药", "board": "sz_chinext", "date": "2026-06-03", "close": "10.35", "amount": "1.00亿", "pct": "99.90%", "h5": "25", "h20": "18", "h30": "35"}, {"rank": "5", "p34Rank": "5", "symbol": "301326.SZ", "name": "捷邦科技", "board": "sz_chinext", "date": "2026-06-03", "close": "138.82", "amount": "2.25亿", "pct": "99.87%", "h5": "63", "h20": "22", "h30": "25"}, {"rank": "6", "p34Rank": "6", "symbol": "300065.SZ", "name": "海兰信", "board": "sz_chinext", "date": "2026-06-03", "close": "20.19", "amount": "7.52亿", "pct": "99.83%", "h5": "37", "h20": "25", "h30": "37"}, {"rank": "7", "p34Rank": "7", "symbol": "688552.SS", "name": "航天南湖", "board": "sse_star", "date": "2026-06-03", "close": "29.69", "amount": "1.71亿", "pct": "99.80%", "h5": "77", "h20": "36", "h30": "15"}, {"rank": "8", "p34Rank": "8", "symbol": "688084.SS", "name": "晶品特装", "board": "sse_star", "date": "2026-06-03", "close": "51.37", "amount": "4993万", "pct": "99.77%", "h5": "79", "h20": "42", "h30": "6"}, {"rank": "9", "p34Rank": "9", "symbol": "002756.SZ", "name": "永兴材料", "board": "sz_sme", "date": "2026-06-03", "close": "61.05", "amount": "6.64亿", "pct": "99.73%", "h5": "94", "h20": "27", "h30": "45"}, {"rank": "10", "p34Rank": "10", "symbol": "300846.SZ", "name": "首都在线", "board": "sz_chinext", "date": "2026-06-03", "close": "23.28", "amount": "7.05亿", "pct": "99.70%", "h5": "139", "h20": "19", "h30": "55"}, {"rank": "11", "p34Rank": "11", "symbol": "300696.SZ", "name": "爱乐达", "board": "sz_chinext", "date": "2026-06-03", "close": "29.74", "amount": "2.20亿", "pct": "99.67%", "h5": "86", "h20": "47", "h30": "33"}, {"rank": "12", "p34Rank": "13", "symbol": "300351.SZ", "name": "永贵电器", "board": "sz_chinext", "date": "2026-06-03", "close": "18.10", "amount": "3.64亿", "pct": "99.60%", "h5": "175", "h20": "35", "h30": "16"}, {"rank": "13", "p34Rank": "14", "symbol": "300991.SZ", "name": "创益通", "board": "sz_chinext", "date": "2026-06-03", "close": "38.77", "amount": "1.44亿", "pct": "99.57%", "h5": "32", "h20": "57", "h30": "50"}, {"rank": "14", "p34Rank": "15", "symbol": "300055.SZ", "name": "万邦达", "board": "sz_chinext", "date": "2026-06-03", "close": "8.54", "amount": "1.16亿", "pct": "99.53%", "h5": "110", "h20": "51", "h30": "34"}, {"rank": "15", "p34Rank": "16", "symbol": "688293.SS", "name": "奥浦迈", "board": "sse_star", "date": "2026-06-03", "close": "40.22", "amount": "7030万", "pct": "99.50%", "h5": "159", "h20": "44", "h30": "27"}, {"rank": "16", "p34Rank": "17", "symbol": "688356.SS", "name": "键凯科技", "board": "sse_star", "date": "2026-06-03", "close": "72.89", "amount": "4405万", "pct": "99.46%", "h5": "92", "h20": "83", "h30": "11"}, {"rank": "17", "p34Rank": "19", "symbol": "300551.SZ", "name": "古鳌科技", "board": "sz_chinext", "date": "2026-06-03", "close": "11.39", "amount": "8582万", "pct": "99.40%", "h5": "53", "h20": "49", "h30": "99"}, {"rank": "18", "p34Rank": "20", "symbol": "600770.SS", "name": "综艺股份", "board": "sse_main", "date": "2026-06-03", "close": "6.07", "amount": "2.51亿", "pct": "99.36%", "h5": "26", "h20": "102", "h30": "17"}, {"rank": "19", "p34Rank": "22", "symbol": "688819.SS", "name": "天能股份", "board": "sse_star", "date": "2026-06-03", "close": "24.40", "amount": "5634万", "pct": "99.30%", "h5": "285", "h20": "41", "h30": "18"}, {"rank": "20", "p34Rank": "23", "symbol": "688779.SS", "name": "五矿新能", "board": "sse_star", "date": "2026-06-03", "close": "8.58", "amount": "2.01亿", "pct": "99.26%", "h5": "52", "h20": "99", "h30": "46"}, {"rank": "21", "p34Rank": "24", "symbol": "600418.SS", "name": "江淮汽车", "board": "sse_main", "date": "2026-06-03", "close": "34.80", "amount": "21.02亿", "pct": "99.23%", "h5": "74", "h20": "114", "h30": "20"}, {"rank": "22", "p34Rank": "25", "symbol": "603017.SS", "name": "中衡设计", "board": "sse_main", "date": "2026-06-03", "close": "11.79", "amount": "1.13亿", "pct": "99.20%", "h5": "93", "h20": "87", "h30": "60"}, {"rank": "23", "p34Rank": "26", "symbol": "301008.SZ", "name": "宏昌科技", "board": "sz_chinext", "date": "2026-06-03", "close": "24.63", "amount": "9607万", "pct": "99.16%", "h5": "20", "h20": "68", "h30": "136"}, {"rank": "24", "p34Rank": "27", "symbol": "688148.SS", "name": "芳源股份", "board": "sse_star", "date": "2026-06-03", "close": "8.19", "amount": "1.21亿", "pct": "99.13%", "h5": "75", "h20": "90", "h30": "83"}, {"rank": "25", "p34Rank": "28", "symbol": "300531.SZ", "name": "优博讯", "board": "sz_chinext", "date": "2026-06-03", "close": "15.69", "amount": "1.30亿", "pct": "99.10%", "h5": "131", "h20": "67", "h30": "112"}, {"rank": "26", "p34Rank": "29", "symbol": "688613.SS", "name": "奥精医疗", "board": "sse_star", "date": "2026-06-03", "close": "16.63", "amount": "3469万", "pct": "99.06%", "h5": "218", "h20": "77", "h30": "52"}, {"rank": "27", "p34Rank": "30", "symbol": "300603.SZ", "name": "立昂技术", "board": "sz_chinext", "date": "2026-06-03", "close": "8.91", "amount": "1.39亿", "pct": "99.03%", "h5": "202", "h20": "40", "h30": "138"}, {"rank": "28", "p34Rank": "31", "symbol": "688348.SS", "name": "昱能科技", "board": "sse_star", "date": "2026-06-03", "close": "39.27", "amount": "8193万", "pct": "99.00%", "h5": "75", "h20": "107", "h30": "97"}, {"rank": "29", "p34Rank": "32", "symbol": "688516.SS", "name": "奥特维", "board": "sse_star", "date": "2026-06-03", "close": "58.44", "amount": "6.32亿", "pct": "98.96%", "h5": "47", "h20": "174", "h30": "10"}, {"rank": "30", "p34Rank": "33", "symbol": "688091.SS", "name": "上海谊众", "board": "sse_star", "date": "2026-06-03", "close": "44.05", "amount": "2.24亿", "pct": "98.93%", "h5": "6", "h20": "1", "h30": "352"}], "balanced": [{"rank": "1.0", "p34Rank": "1", "symbol": "300427.SZ", "name": "红相股份", "board": "sz_chinext", "date": "2026-06-03", "close": "7.60", "amount": "9.82亿", "pct": "100.00%", "h5": "3", "h20": "2", "h30": "5"}, {"rank": "2.0", "p34Rank": "2", "symbol": "300051.SZ", "name": "琏升科技", "board": "sz_chinext", "date": "2026-06-03", "close": "11.02", "amount": "2.15亿", "pct": "99.97%", "h5": "36", "h20": "17", "h30": "4"}, {"rank": "3.0", "p34Rank": "3", "symbol": "300290.SZ", "name": "荣科科技", "board": "sz_chinext", "date": "2026-06-03", "close": "10.26", "amount": "2.52亿", "pct": "99.93%", "h5": "72", "h20": "20", "h30": "7"}, {"rank": "4.0", "p34Rank": "4", "symbol": "300254.SZ", "name": "仟源医药", "board": "sz_chinext", "date": "2026-06-03", "close": "10.35", "amount": "1.00亿", "pct": "99.90%", "h5": "25", "h20": "18", "h30": "35"}, {"rank": "5.0", "p34Rank": "5", "symbol": "301326.SZ", "name": "捷邦科技", "board": "sz_chinext", "date": "2026-06-03", "close": "138.82", "amount": "2.25亿", "pct": "99.87%", "h5": "63", "h20": "22", "h30": "25"}, {"rank": "6.0", "p34Rank": "6", "symbol": "300065.SZ", "name": "海兰信", "board": "sz_chinext", "date": "2026-06-03", "close": "20.19", "amount": "7.52亿", "pct": "99.83%", "h5": "37", "h20": "25", "h30": "37"}, {"rank": "7.0", "p34Rank": "7", "symbol": "688552.SS", "name": "航天南湖", "board": "sse_star", "date": "2026-06-03", "close": "29.69", "amount": "1.71亿", "pct": "99.80%", "h5": "77", "h20": "36", "h30": "15"}, {"rank": "8.0", "p34Rank": "8", "symbol": "688084.SS", "name": "晶品特装", "board": "sse_star", "date": "2026-06-03", "close": "51.37", "amount": "4993万", "pct": "99.77%", "h5": "79", "h20": "42", "h30": "6"}, {"rank": "9.0", "p34Rank": "9", "symbol": "002756.SZ", "name": "永兴材料", "board": "sz_sme", "date": "2026-06-03", "close": "61.05", "amount": "6.64亿", "pct": "99.73%", "h5": "94", "h20": "27", "h30": "45"}, {"rank": "10.0", "p34Rank": "16", "symbol": "688293.SS", "name": "奥浦迈", "board": "sse_star", "date": "2026-06-03", "close": "40.22", "amount": "7030万", "pct": "99.50%", "h5": "159", "h20": "44", "h30": "27"}, {"rank": "11.0", "p34Rank": "17", "symbol": "688356.SS", "name": "键凯科技", "board": "sse_star", "date": "2026-06-03", "close": "72.89", "amount": "4405万", "pct": "99.46%", "h5": "92", "h20": "83", "h30": "11"}, {"rank": "12.0", "p34Rank": "20", "symbol": "600770.SS", "name": "综艺股份", "board": "sse_main", "date": "2026-06-03", "close": "6.07", "amount": "2.51亿", "pct": "99.36%", "h5": "26", "h20": "102", "h30": "17"}, {"rank": "13.0", "p34Rank": "22", "symbol": "688819.SS", "name": "天能股份", "board": "sse_star", "date": "2026-06-03", "close": "24.40", "amount": "5634万", "pct": "99.30%", "h5": "285", "h20": "41", "h30": "18"}, {"rank": "14.0", "p34Rank": "23", "symbol": "688779.SS", "name": "五矿新能", "board": "sse_star", "date": "2026-06-03", "close": "8.58", "amount": "2.01亿", "pct": "99.26%", "h5": "52", "h20": "99", "h30": "46"}, {"rank": "15.0", "p34Rank": "24", "symbol": "600418.SS", "name": "江淮汽车", "board": "sse_main", "date": "2026-06-03", "close": "34.80", "amount": "21.02亿", "pct": "99.23%", "h5": "74", "h20": "114", "h30": "20"}, {"rank": "16.0", "p34Rank": "25", "symbol": "603017.SS", "name": "中衡设计", "board": "sse_main", "date": "2026-06-03", "close": "11.79", "amount": "1.13亿", "pct": "99.20%", "h5": "93", "h20": "87", "h30": "60"}, {"rank": "17.0", "p34Rank": "37", "symbol": "600629.SS", "name": "华建集团", "board": "sse_main", "date": "2026-06-03", "close": "16.03", "amount": "4.04亿", "pct": "98.80%", "h5": "80", "h20": "71", "h30": "194"}, {"rank": "18.0", "p34Rank": "48", "symbol": "603906.SS", "name": "龙蟠科技", "board": "sse_main", "date": "2026-06-03", "close": "24.65", "amount": "4.27亿", "pct": "98.43%", "h5": "115", "h20": "134", "h30": "166"}, {"rank": "19.0", "p34Rank": "52", "symbol": "002361.SZ", "name": "神剑股份", "board": "sz_sme", "date": "2026-06-03", "close": "15.33", "amount": "13.93亿", "pct": "98.29%", "h5": "101", "h20": "192", "h30": "104"}, {"rank": "20.0", "p34Rank": "54", "symbol": "600338.SS", "name": "西藏珠峰", "board": "sse_main", "date": "2026-06-03", "close": "17.81", "amount": "7.48亿", "pct": "98.23%", "h5": "44", "h20": "161", "h30": "226"}, {"rank": "21.0", "p34Rank": "58", "symbol": "002492.SZ", "name": "恒基达鑫", "board": "sz_sme", "date": "2026-06-03", "close": "6.09", "amount": "5584万", "pct": "98.09%", "h5": "66", "h20": "247", "h30": "66"}, {"rank": "22.0", "p34Rank": "69", "symbol": "002236.SZ", "name": "大华股份", "board": "sz_sme", "date": "2026-06-03", "close": "17.00", "amount": "6.24亿", "pct": "97.73%", "h5": "343", "h20": "224", "h30": "61"}, {"rank": "23.0", "p34Rank": "76", "symbol": "002201.SZ", "name": "九鼎新材", "board": "sz_sme", "date": "2026-06-03", "close": "10.71", "amount": "2.47亿", "pct": "97.49%", "h5": "66", "h20": "305", "h30": "86"}, {"rank": "24.0", "p34Rank": "92", "symbol": "000676.SZ", "name": "智度股份", "board": "sz_main", "date": "2026-06-03", "close": "5.78", "amount": "1.28亿", "pct": "96.96%", "h5": "133", "h20": "386", "h30": "19"}, {"rank": "25.0", "p34Rank": "99", "symbol": "002466.SZ", "name": "天齐锂业", "board": "sz_sme", "date": "2026-06-03", "close": "60.98", "amount": "26.35亿", "pct": "96.72%", "h5": "97", "h20": "243", "h30": "340"}, {"rank": "26.0", "p34Rank": "177", "symbol": "000526.SZ", "name": "学大教育", "board": "sz_main", "date": "2026-06-03", "close": "27.71", "amount": "7813万", "pct": "94.11%", "h5": "145", "h20": "568", "h30": "29"}, {"rank": "27.0", "p34Rank": "183", "symbol": "000852.SZ", "name": "石化机械", "board": "sz_main", "date": "2026-06-03", "close": "5.87", "amount": "5525万", "pct": "93.91%", "h5": "360", "h20": "486", "h30": "94"}, {"rank": "28.0", "p34Rank": "262", "symbol": "000663.SZ", "name": "永安林业", "board": "sz_main", "date": "2026-06-03", "close": "5.87", "amount": "4299万", "pct": "91.27%", "h5": "1008", "h20": "506", "h30": "57"}, {"rank": "29.0", "p34Rank": "329", "symbol": "000757.SZ", "name": "浩物股份", "board": "sz_main", "date": "2026-06-03", "close": "4.01", "amount": "4747万", "pct": "89.03%", "h5": "500", "h20": "773", "h30": "39"}, {"rank": "30.0", "p34Rank": "337", "symbol": "000949.SZ", "name": "新乡化纤", "board": "sz_main", "date": "2026-06-03", "close": "6.63", "amount": "3.72亿", "pct": "88.76%", "h5": "259", "h20": "564", "h30": "562"}], "filteredBoards": [{"board": "sz_chinext", "count": 15}, {"board": "sse_star", "count": 11}, {"board": "sse_main", "count": 3}, {"board": "sz_sme", "count": 1}], "balancedBoards": [{"board": "sse_main", "count": 6}, {"board": "sse_star", "count": 6}, {"board": "sz_chinext", "count": 6}, {"board": "sz_main", "count": 6}, {"board": "sz_sme", "count": 6}]};
+    const sections = [...document.querySelectorAll('.section')];
+    const navButtons = [...document.querySelectorAll('.nav button')];
+    const listButtons = [...document.querySelectorAll('.tabs button')];
+    const tableBody = document.querySelector('#candidateTable tbody');
+
+    function setSection(id) {
+      sections.forEach(section => section.classList.toggle('active', section.id === id));
+      navButtons.forEach(button => button.classList.toggle('active', button.dataset.section === id));
+    }
+
+    function renderCandidates(kind) {
+      const rows = payload[kind];
+      tableBody.innerHTML = rows.map(row => `
+        <tr>
+          <td>${row.rank}</td><td>${row.p34Rank}</td><td>${row.symbol}</td><td>${row.name}</td>
+          <td>${row.board}</td><td>${row.date}</td><td>${row.close}</td><td>${row.amount}</td>
+          <td>${row.pct}</td><td>${row.h5}</td><td>${row.h20}</td><td>${row.h30}</td>
+        </tr>
+      `).join('');
+      listButtons.forEach(button => button.classList.toggle('active', button.dataset.list === kind));
+    }
+
+    function renderBars(targetId, rows) {
+      const target = document.getElementById(targetId);
+      const max = Math.max(...rows.map(row => row.count), 1);
+      target.innerHTML = rows.map(row => `
+        <div class="bar-row">
+          <span>${row.board}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${row.count / max * 100}%"></div></div>
+          <b>${row.count}</b>
+        </div>
+      `).join('');
+    }
+
+    navButtons.forEach(button => button.addEventListener('click', () => setSection(button.dataset.section)));
+    listButtons.forEach(button => button.addEventListener('click', () => renderCandidates(button.dataset.list)));
+    renderCandidates('filtered');
+    renderBars('filteredBars', payload.filteredBoards);
+    renderBars('balancedBars', payload.balancedBoards);
+  </script>
+</body>
+</html>

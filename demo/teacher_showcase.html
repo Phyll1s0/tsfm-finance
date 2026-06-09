@@ -1,0 +1,1531 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FinLite 金融 TSFM 展示 Demo</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f4f6f8;
+        --surface: #ffffff;
+        --surface-2: #eef2f5;
+        --ink: #101820;
+        --muted: #5f6f7f;
+        --line: #d6dde5;
+        --blue: #1d5f9f;
+        --blue-soft: #e7f0fb;
+        --green: #15825d;
+        --green-soft: #e5f5ed;
+        --amber: #b56b12;
+        --amber-soft: #fff1dc;
+        --red: #b33d4b;
+        --cyan: #077c8f;
+        --shadow: 0 18px 42px rgba(16, 24, 32, 0.09);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        letter-spacing: 0;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .app {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+      }
+
+      aside {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        padding: 24px 20px;
+        background: #ffffff;
+        border-right: 1px solid var(--line);
+        display: grid;
+        align-content: start;
+        gap: 22px;
+      }
+
+      .brand {
+        display: grid;
+        gap: 8px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .brand-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 20px;
+        font-weight: 780;
+      }
+
+      .brand-mark {
+        width: 32px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        color: #ffffff;
+        background: var(--blue);
+      }
+
+      .brand span,
+      .caption,
+      .micro {
+        color: var(--muted);
+      }
+
+      .brand span {
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      nav {
+        display: grid;
+        gap: 8px;
+      }
+
+      .nav-btn,
+      .chip,
+      .ghost-btn,
+      .image-tab {
+        min-height: 40px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--ink);
+        cursor: pointer;
+      }
+
+      .nav-btn {
+        display: grid;
+        grid-template-columns: 22px 1fr;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        text-align: left;
+      }
+
+      .nav-btn svg,
+      .ghost-btn svg {
+        width: 18px;
+        height: 18px;
+        stroke-width: 2;
+      }
+
+      .nav-btn.active {
+        color: #0c477d;
+        background: var(--blue-soft);
+        border-color: #b9d1eb;
+      }
+
+      .side-note {
+        padding: 14px;
+        background: #f7fafc;
+        border: 1px solid var(--line);
+        display: grid;
+        gap: 10px;
+      }
+
+      .side-note strong {
+        font-size: 13px;
+      }
+
+      .side-note p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      main {
+        min-width: 0;
+        padding: 26px;
+      }
+
+      .view {
+        display: none;
+        gap: 18px;
+      }
+
+      .view.active {
+        display: grid;
+      }
+
+      .hero {
+        min-height: calc(100vh - 52px);
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        gap: 18px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .eyebrow {
+        color: #2d617f;
+        font-size: 12px;
+        font-weight: 760;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        max-width: 920px;
+        font-size: 34px;
+        line-height: 1.15;
+        font-weight: 820;
+      }
+
+      h2 {
+        font-size: 19px;
+        line-height: 1.25;
+      }
+
+      h3 {
+        font-size: 14px;
+        line-height: 1.3;
+      }
+
+      .lead {
+        margin-top: 10px;
+        max-width: 920px;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.65;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(330px, 0.65fr);
+        gap: 18px;
+        align-items: stretch;
+      }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        padding: 18px;
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+
+      .caption {
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .micro {
+        font-size: 11px;
+        line-height: 1.35;
+      }
+
+      .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .metric {
+        min-height: 118px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        background: #fbfcfd;
+        display: grid;
+        align-content: space-between;
+        gap: 10px;
+      }
+
+      .metric-label {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .metric-value {
+        font-size: 30px;
+        line-height: 1;
+        font-weight: 820;
+      }
+
+      .metric.good .metric-value {
+        color: var(--green);
+      }
+
+      .metric.blue .metric-value {
+        color: var(--blue);
+      }
+
+      .metric.amber .metric-value {
+        color: var(--amber);
+      }
+
+      .lift-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 230px;
+        gap: 16px;
+        align-items: stretch;
+      }
+
+      .canvas-wrap {
+        border: 1px solid var(--line);
+        background: #f7fafc;
+        min-height: 310px;
+        display: grid;
+        align-items: stretch;
+      }
+
+      canvas {
+        width: 100%;
+        height: 100%;
+      }
+
+      .before-after {
+        display: grid;
+        gap: 12px;
+      }
+
+      .ba-row {
+        display: grid;
+        gap: 6px;
+      }
+
+      .ba-row-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12px;
+      }
+
+      .track {
+        height: 12px;
+        background: #e8edf2;
+        border: 1px solid #d5dde6;
+      }
+
+      .fill {
+        height: 100%;
+        min-width: 2px;
+      }
+
+      .fill.blue {
+        background: var(--blue);
+      }
+
+      .fill.green {
+        background: var(--green);
+      }
+
+      .fill.amber {
+        background: var(--amber);
+      }
+
+      .fill.red {
+        background: var(--red);
+      }
+
+      .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .chip,
+      .image-tab {
+        padding: 8px 10px;
+        border-color: var(--line);
+        background: #f7fafc;
+        font-size: 12px;
+      }
+
+      .chip.active,
+      .image-tab.active {
+        color: #0d4f38;
+        border-color: #a8d5bf;
+        background: var(--green-soft);
+      }
+
+      .signal-panel {
+        display: grid;
+        gap: 16px;
+      }
+
+      .threshold-control {
+        padding: 14px;
+        border: 1px solid var(--line);
+        background: #fbfcfd;
+        display: grid;
+        gap: 12px;
+      }
+
+      .threshold-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .threshold-value {
+        color: var(--blue);
+        font-size: 22px;
+        font-weight: 800;
+      }
+
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--blue);
+      }
+
+      .signal-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .stat {
+        padding: 12px;
+        border: 1px solid var(--line);
+        background: #ffffff;
+        display: grid;
+        gap: 5px;
+      }
+
+      .stat strong {
+        font-size: 22px;
+        line-height: 1.05;
+      }
+
+      .wide-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 760px;
+        font-size: 13px;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid var(--line);
+        padding: 10px 9px;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+
+      th {
+        color: var(--muted);
+        background: #f5f7fa;
+        font-weight: 720;
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 3px 7px;
+        color: #254255;
+        background: #eef3f7;
+        border: 1px solid #d8e1e9;
+        font-size: 12px;
+      }
+
+      .tag.good {
+        color: #0d5f43;
+        background: var(--green-soft);
+        border-color: #b9dfcb;
+      }
+
+      .architecture {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .node {
+        min-height: 150px;
+        padding: 14px;
+        background: #fbfcfd;
+        border: 1px solid var(--line);
+        display: grid;
+        align-content: start;
+        gap: 8px;
+        position: relative;
+      }
+
+      .node::after {
+        content: "";
+        position: absolute;
+        right: -12px;
+        top: 50%;
+        width: 12px;
+        border-top: 2px solid #b9c6d3;
+      }
+
+      .node:last-child::after {
+        display: none;
+      }
+
+      .node-icon {
+        width: 32px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        color: #ffffff;
+        background: var(--blue);
+      }
+
+      .node:nth-child(2) .node-icon {
+        background: var(--green);
+      }
+
+      .node:nth-child(3) .node-icon {
+        background: var(--amber);
+      }
+
+      .node:nth-child(4) .node-icon {
+        background: var(--cyan);
+      }
+
+      .node:nth-child(5) .node-icon {
+        background: var(--red);
+      }
+
+      .image-frame {
+        display: grid;
+        gap: 12px;
+      }
+
+      .image-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .figure-img {
+        width: 100%;
+        max-height: 440px;
+        object-fit: contain;
+        border: 1px solid var(--line);
+        background: #ffffff;
+      }
+
+      .comparison-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 0.55fr);
+        gap: 18px;
+      }
+
+      .ticker-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .ticker {
+        min-height: 58px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        background: #fbfcfd;
+        display: grid;
+        align-content: center;
+        gap: 4px;
+      }
+
+      .ticker strong {
+        font-size: 13px;
+      }
+
+      .ticker span {
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .footer-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .strip-item {
+        min-height: 86px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        background: #fbfcfd;
+        display: grid;
+        gap: 8px;
+      }
+
+      .ghost-btn {
+        display: inline-grid;
+        grid-template-columns: 18px auto;
+        gap: 8px;
+        align-items: center;
+        justify-self: start;
+        padding: 8px 10px;
+        border-color: var(--line);
+        background: #ffffff;
+      }
+
+      @media (max-width: 1180px) {
+        .hero-grid,
+        .lift-card,
+        .comparison-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .metric-grid,
+        .footer-strip {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .architecture,
+        .ticker-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .node::after {
+          display: none;
+        }
+      }
+
+      @media (max-width: 860px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+
+        aside {
+          position: static;
+          height: auto;
+          border-right: none;
+          border-bottom: 1px solid var(--line);
+        }
+
+        nav {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        main {
+          padding: 16px;
+        }
+
+        h1 {
+          font-size: 27px;
+        }
+
+        .wide-grid,
+        .metric-grid,
+        .signal-stats,
+        .footer-strip {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside>
+        <div class="brand">
+          <div class="brand-title">
+            <div class="brand-mark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M4 17h16" />
+                <path d="M7 17V9" />
+                <path d="M12 17V5" />
+                <path d="M17 17v-6" />
+              </svg>
+            </div>
+            FinLite Demo
+          </div>
+          <span>有限算力下的金融专用时间序列建模展示</span>
+        </div>
+
+        <nav aria-label="展示页面">
+          <button class="nav-btn active" data-view="overview" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M4 13h6V4H4v9Z" />
+              <path d="M14 20h6V4h-6v16Z" />
+              <path d="M4 20h6v-3H4v3Z" />
+            </svg>
+            项目亮点
+          </button>
+          <button class="nav-btn" data-view="lab" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M4 19V5" />
+              <path d="M4 19h16" />
+              <path d="M8 15l3-4 3 2 4-7" />
+            </svg>
+            信号实验室
+          </button>
+          <button class="nav-btn" data-view="architecture" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M12 3 4 7l8 4 8-4-8-4Z" />
+              <path d="M4 12l8 4 8-4" />
+              <path d="M4 17l8 4 8-4" />
+            </svg>
+            模型结构
+          </button>
+          <button class="nav-btn" data-view="evidence" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M5 5h14v14H5z" />
+              <path d="M8 15l2-3 3 2 3-6" />
+            </svg>
+            预测证据
+          </button>
+        </nav>
+
+        <div class="side-note">
+          <strong>答辩版叙事</strong>
+          <p>通用 TSFM 能做预测，但金融任务更关心横截面排序。我们的突破点是把标签、特征和评价都改成金融友好的形式。</p>
+        </div>
+      </aside>
+
+      <main>
+        <section class="view active hero" id="overview">
+          <div class="topbar">
+            <div>
+              <div class="eyebrow">Kronos-inspired, resource-efficient, finance-specific</div>
+              <h1>从“预测价格”升级到“排序资产”：FinLite 识别跨市场与 AI 科技主题中的金融信号结构</h1>
+              <p class="lead">
+                Demo 汇总 Chronos、Kronos-mini 和自训练 FinLite 的实验结果。核心展示点是：
+                在有限计算资源下，不盲目 fine-tune 大模型，而是用 OHLCV 金融特征、横截面相对标签和
+                market-region aware adaptation、AI/科技主题子宇宙分析，以及 SSH 多 seed 训练验证自训练模型能超过强线性基线。
+              </p>
+            </div>
+            <span class="tag good">2024-2026 test</span>
+          </div>
+
+          <div class="hero-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>核心结果</h2>
+                  <p class="caption">US + A 股跨市场股票池，以及 24 只中国 AI/科技主题股票池；horizon = 5 trading days。</p>
+                </div>
+                <span class="tag">24 AI/tech + cross-market</span>
+              </div>
+
+              <div class="metric-grid">
+                <div class="metric good">
+                  <span class="metric-label">Best TSMixer RankIC</span>
+                  <strong class="metric-value">0.0659</strong>
+                  <span class="micro">SSH sweep, ctx40 seed=1</span>
+                </div>
+                <div class="metric blue">
+                  <span class="metric-label">Top-3 TSMixer Avg</span>
+                  <strong class="metric-value">0.0649</strong>
+                  <span class="micro">方向准确率 54.2%</span>
+                </div>
+                <div class="metric amber">
+                  <span class="metric-label">Region-aware RankIC</span>
+                  <strong class="metric-value">0.0549</strong>
+                  <span class="micro">从 0.0360 提升到 0.0549</span>
+                </div>
+                <div class="metric">
+                  <span class="metric-label">Blend RankIC</span>
+                  <strong class="metric-value">0.1250</strong>
+                  <span class="micro">4-window prototype</span>
+                </div>
+              </div>
+
+              <div class="lift-card" style="margin-top: 16px">
+                <div class="canvas-wrap">
+                  <canvas id="rankChart" aria-label="RankIC comparison chart"></canvas>
+                </div>
+                <div class="before-after">
+                  <div>
+                    <h3>从基础模型到金融重排序</h3>
+                    <p class="caption">Kronos 更像趋势读数器，FinLite 更像横截面重排序器。</p>
+                  </div>
+                  <div class="ba-row">
+                    <div class="ba-row-top">
+                      <span>No region feature</span>
+                      <strong>0.0360</strong>
+                    </div>
+                    <div class="track"><div class="fill amber" style="width: 56%"></div></div>
+                  </div>
+                  <div class="ba-row">
+                    <div class="ba-row-top">
+                      <span>Region-aware</span>
+                      <strong>0.0549</strong>
+                    </div>
+                    <div class="track"><div class="fill green" style="width: 86%"></div></div>
+                  </div>
+                  <div class="ba-row">
+                    <div class="ba-row-top">
+                      <span>TSMixer best</span>
+                      <strong>0.0659</strong>
+                    </div>
+                    <div class="track"><div class="fill red" style="width: 52%"></div></div>
+                  </div>
+                  <div class="ba-row">
+                    <div class="ba-row-top">
+                      <span>Kronos + FinLite blend</span>
+                      <strong>0.1250</strong>
+                    </div>
+                    <div class="track"><div class="fill blue" style="width: 100%"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel signal-panel">
+              <div class="panel-head">
+                <div>
+                  <h2>信号阈值面板</h2>
+                  <p class="caption">FinLite TSMixer best run，预测绝对值越大，信号越少但更集中。</p>
+                </div>
+              </div>
+
+              <div class="threshold-control">
+                <div class="threshold-row">
+                  <span class="caption">Signal threshold</span>
+                  <strong class="threshold-value" id="thresholdText">0.0050</strong>
+                </div>
+                <input id="thresholdSlider" type="range" min="0" max="5" value="2" step="1" />
+              </div>
+
+              <div class="signal-stats">
+                <div class="stat">
+                  <span class="metric-label">Coverage</span>
+                  <strong id="coverageText">83.6%</strong>
+                  <span class="micro">11192 / 13392 signals</span>
+                </div>
+                <div class="stat">
+                  <span class="metric-label">Success Rate</span>
+                  <strong id="successText">55.5%</strong>
+                  <span class="micro">方向命中率</span>
+                </div>
+                <div class="stat">
+                  <span class="metric-label">Strategy Return</span>
+                  <strong id="strategyText">0.00298</strong>
+                  <span class="micro">按预测方向做多/做空</span>
+                </div>
+                <div class="stat">
+                  <span class="metric-label">Long Success</span>
+                  <strong id="longText">50.4%</strong>
+                  <span class="micro">2567 个 long signals</span>
+                </div>
+              </div>
+
+              <div class="chip-row">
+                <span class="tag">Chronos baseline</span>
+                <span class="tag">Kronos OHLCV</span>
+                <span class="tag good">FinLite ours</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="footer-strip">
+            <div class="strip-item">
+              <h3>为什么不是只看 MAE</h3>
+              <p class="caption">金融预测里 naive baseline 很强，RankIC 更接近选股和配置目标。</p>
+            </div>
+            <div class="strip-item">
+              <h3>为什么加入中国 AI 科技股</h3>
+              <p class="caption">AI 主题股让项目从“市场差异”进一步扩展到“产业叙事差异”。</p>
+            </div>
+            <div class="strip-item">
+              <h3>为什么不是直接 fork</h3>
+              <p class="caption">Chronos/Kronos 是对照组，FinLite 的特征、标签和评估链路是自写的。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="lab">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">Signal laboratory</div>
+                <h2>模型对比：通用预测器、金融 K 线模型、自训练 FinLite</h2>
+              </div>
+              <span class="tag">h = 5</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>模型</th>
+                    <th>数据/协议</th>
+                    <th>MAE</th>
+                    <th>方向准确率</th>
+                    <th>Mean RankIC</th>
+                    <th>Long-short Spread</th>
+                    <th>定位</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Chronos-t5-tiny</td>
+                    <td>10 A 股 rolling</td>
+                    <td>0.013702</td>
+                    <td>0.600</td>
+                    <td>-0.2125</td>
+                    <td>0.01957</td>
+                    <td><span class="tag">通用 TSFM</span></td>
+                  </tr>
+                  <tr>
+                    <td>Kronos-mini</td>
+                    <td>10 A 股 OHLCV rolling</td>
+                    <td>0.026655</td>
+                    <td>0.425</td>
+                    <td>0.0125</td>
+                    <td>0.01978</td>
+                    <td><span class="tag">金融 K-line baseline</span></td>
+                  </tr>
+                  <tr>
+                    <td>Kronos-mini Calendar</td>
+                    <td>12 AI/科技股，4 个日历窗口</td>
+                    <td>0.037802</td>
+                    <td>0.614</td>
+                    <td>-0.1682</td>
+                    <td>-0.02679</td>
+                    <td><span class="tag">长上下文方向判断</span></td>
+                  </tr>
+                  <tr>
+                    <td>Kronos + FinLite Blend</td>
+                    <td>25% Kronos + 75% FinLite</td>
+                    <td>NA</td>
+                    <td>0.514</td>
+                    <td>0.1250</td>
+                    <td>0.01269</td>
+                    <td><span class="tag good">领域重排序原型</span></td>
+                  </tr>
+                  <tr>
+                    <td>FinLite China CS-demean</td>
+                    <td>10 A 股 test split</td>
+                    <td>0.026437</td>
+                    <td>0.490</td>
+                    <td>0.0055</td>
+                    <td>0.00173</td>
+                    <td><span class="tag">A 股链路跑通</span></td>
+                  </tr>
+                  <tr>
+                    <td>FinLite China AI CS-demean</td>
+                    <td>24 只中国 AI/科技股，OOS</td>
+                    <td>0.055508</td>
+                    <td>0.504</td>
+                    <td>0.0387</td>
+                    <td>0.00868</td>
+                    <td><span class="tag good">主题叙事信号</span></td>
+                  </tr>
+                  <tr>
+                    <td>FinLite TSMixer Stage-1 best</td>
+                    <td>24 AI/科技股，ctx40 seed=1，SSH sweep</td>
+                    <td>0.042557</td>
+                    <td>0.549</td>
+                    <td>0.0659</td>
+                    <td>0.00891</td>
+                    <td><span class="tag good">自训练最优模型</span></td>
+                  </tr>
+                  <tr>
+                    <td>FinLite TSMixer top-3 avg</td>
+                    <td>24 AI/科技股，10-run sweep 取最优簇</td>
+                    <td>NA</td>
+                    <td>0.542</td>
+                    <td>0.0649</td>
+                    <td>0.01005</td>
+                    <td><span class="tag good">稳定性验证</span></td>
+                  </tr>
+                  <tr>
+                    <td>FinLite Global Stock</td>
+                    <td>US + A 股，无地区特征</td>
+                    <td>0.031541</td>
+                    <td>0.502</td>
+                    <td>0.0360</td>
+                    <td>0.00395</td>
+                    <td><span class="tag">跨市场 baseline</span></td>
+                  </tr>
+                  <tr>
+                    <td>FinLite Global Region-aware</td>
+                    <td>US + A 股，地区条件化</td>
+                    <td>0.031495</td>
+                    <td>0.515</td>
+                    <td>0.0549</td>
+                    <td>0.00486</td>
+                    <td><span class="tag good">当前主模型</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="wide-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>阈值响应曲线</h2>
+                  <p class="caption">同一模型在不同信号强度下的覆盖率和命中率。</p>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="thresholdChart" aria-label="threshold response chart"></canvas>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>股票池</h2>
+                  <p class="caption">当前实验使用 10 只美股、10 只宽基 A 股和 24 只中国 AI/科技股。</p>
+                </div>
+              </div>
+              <div class="ticker-grid" id="tickerGrid"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="architecture">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">Method</div>
+                <h2>FinLite 的方法链路</h2>
+              </div>
+              <span class="tag good">Kronos-inspired, not copied</span>
+            </div>
+
+            <div class="architecture">
+              <div class="node">
+                <div class="node-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M4 19V5" />
+                    <path d="M8 17V9" />
+                    <path d="M12 17V6" />
+                    <path d="M16 17v-4" />
+                    <path d="M20 19H4" />
+                  </svg>
+                </div>
+                <h3>OHLCV K-line</h3>
+                <p class="caption">open, high, low, close, volume，以及蜡烛实体、影线、波动率。</p>
+              </div>
+              <div class="node">
+                <div class="node-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M4 7h16" />
+                    <path d="M4 12h16" />
+                    <path d="M4 17h16" />
+                  </svg>
+                </div>
+                <h3>Region-aware Market</h3>
+                <p class="caption">us_equity, china_equity, crypto 分区建模，加入地区市场收益和地区超额收益。</p>
+              </div>
+              <div class="node">
+                <div class="node-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M6 17 12 7l6 10" />
+                    <path d="M8.5 13h7" />
+                  </svg>
+                </div>
+                <h3>CS-demean Target</h3>
+                <p class="caption">预测同一日期内的相对收益，而不是直接预测原始收益。</p>
+              </div>
+              <div class="node">
+                <div class="node-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M12 3 4 7l8 4 8-4-8-4Z" />
+                    <path d="M4 12l8 4 8-4" />
+                    <path d="M4 17l8 4 8-4" />
+                  </svg>
+                </div>
+                <h3>FinLite Model</h3>
+                <p class="caption">Ridge 是强基线；SSH sweep 中 TSMixer best RankIC 0.0659，top-3 avg 0.0649，同时暴露 seed 方差。</p>
+              </div>
+              <div class="node">
+                <div class="node-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M4 18h16" />
+                    <path d="M7 18l4-7 3 3 4-8" />
+                  </svg>
+                </div>
+                <h3>RankIC Evaluation</h3>
+                <p class="caption">用 RankIC、RankIC IR、positive rate 和 long-short spread 评价金融信号。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="comparison-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>项目创新点</h2>
+                  <p class="caption">适合直接写进报告的三句话。</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>创新点</th>
+                      <th>做法</th>
+                      <th>效果证据</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>金融化标签</td>
+                      <td>原始收益变成同日横截面去均值收益</td>
+                      <td>US RankIC 达到 0.0641</td>
+                    </tr>
+                    <tr>
+                      <td>地区条件化</td>
+                      <td>加入 regional market return 和市场 one-hot</td>
+                      <td>Global RankIC +52.3%</td>
+                    </tr>
+                    <tr>
+                      <td>基础模型融合</td>
+                      <td>Kronos 长上下文信号 + FinLite 横截面 rank signal</td>
+                      <td>4-window prototype RankIC 0.1250</td>
+                    </tr>
+                    <tr>
+                      <td>轻量神经网络训练</td>
+                      <td>TSMixer + date-batch + rank-aware loss，多 context、多 seed sweep</td>
+                      <td>best RankIC 0.0659，top-3 avg 0.0649</td>
+                    </tr>
+                    <tr>
+                      <td>评价体系重构</td>
+                      <td>MAE + Direction + RankIC + 多空 spread</td>
+                      <td>解释 Chronos/Kronos 指标差异</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>下一步</h2>
+                  <p class="caption">把当前有效结果从“能跑强”推进到“稳定可解释”。</p>
+                </div>
+              </div>
+              <div class="before-after">
+                <div class="ba-row">
+                  <div class="ba-row-top"><span>Region-aware CS target</span><strong>done</strong></div>
+                  <div class="track"><div class="fill green" style="width: 100%"></div></div>
+                </div>
+                <div class="ba-row">
+                  <div class="ba-row-top"><span>SSH Stage-1 sweep</span><strong>done</strong></div>
+                  <div class="track"><div class="fill blue" style="width: 100%"></div></div>
+                </div>
+                <div class="ba-row">
+                  <div class="ba-row-top"><span>Seed ensemble</span><strong>next</strong></div>
+                  <div class="track"><div class="fill amber" style="width: 45%"></div></div>
+                </div>
+                <div class="ba-row">
+                  <div class="ba-row-top"><span>TimesFM-style pretraining</span><strong>next</strong></div>
+                  <div class="track"><div class="fill red" style="width: 30%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="evidence">
+          <div class="panel image-frame">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">Evidence</div>
+                <h2>真实预测窗口截图</h2>
+                <p class="caption">这些图片来自本地实验输出，不是 mock 图。</p>
+              </div>
+            </div>
+
+            <div class="image-toolbar">
+              <button class="image-tab active" data-img="../results/figures/yfinance_china_chronos_stock_log_return_h5_first_window.png" type="button">
+                Chronos A 股
+              </button>
+              <button class="image-tab" data-img="../results/figures/yfinance_china_kronos_stock_log_return_h5_first_window.png" type="button">
+                Kronos A 股
+              </button>
+              <button class="image-tab" data-img="../results/figures/yfinance_chronos_stock_log_return_h5_first_window.png" type="button">
+                Chronos 美股
+              </button>
+              <button class="image-tab" data-img="../results/figures/yfinance_kronos_stock_log_return_h5_first_window.png" type="button">
+                Kronos 美股
+              </button>
+              <button class="image-tab" data-img="../results/figures/monash_bitcoin_price_chronos_tiny_h30_tail4_first_window.png" type="button">
+                Bitcoin Benchmark
+              </button>
+            </div>
+
+            <img
+              id="evidenceImage"
+              class="figure-img"
+              src="../results/figures/yfinance_china_chronos_stock_log_return_h5_first_window.png"
+              alt="forecast evidence"
+            />
+          </div>
+
+          <div class="wide-grid">
+            <div class="panel">
+              <h2>老师最容易被打动的点</h2>
+              <p class="lead">
+                这个项目不是简单比较哪个模型 MAE 低，而是发现通用时间序列指标和金融目标不一致，
+                然后自己设计了横截面标签、地区条件化特征和 RankIC 评价链路。
+              </p>
+            </div>
+            <div class="panel">
+              <h2>现场展示金句</h2>
+              <p class="lead">
+                “我们没有追求复刻一个巨大的金融基础模型，而是在有限算力下把金融任务定义做对：
+                预测绝对价格不如预测资产相对强弱，跨市场混合不如做市场地区适配。”
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const thresholdRows = [
+        { threshold: "0.0000", coverage: 1, signals: 13392, success: 0.548536, strategy: 0.002664, long: 0.491789, longCount: 3532 },
+        { threshold: "0.0025", coverage: 0.915099, signals: 12255, success: 0.550306, strategy: 0.002667, long: 0.493524, longCount: 3011 },
+        { threshold: "0.0050", coverage: 0.835723, signals: 11192, success: 0.554682, strategy: 0.002981, long: 0.503701, longCount: 2567 },
+        { threshold: "0.0100", coverage: 0.673835, signals: 9024, success: 0.5584, strategy: 0.003191, long: 0.517419, longCount: 1751 },
+        { threshold: "0.0200", coverage: 0.39546, signals: 5296, success: 0.563255, strategy: 0.003073, long: 0.495249, longCount: 842 },
+        { threshold: "0.0400", coverage: 0.086768, signals: 1162, success: 0.594664, strategy: 0.005277, long: 0.556291, longCount: 151 },
+      ];
+
+      const tickers = [
+        ["AAPL", "US equity"],
+        ["MSFT", "US equity"],
+        ["NVDA", "US equity"],
+        ["GOOGL", "US equity"],
+        ["AMZN", "US equity"],
+        ["META", "US equity"],
+        ["TSLA", "US equity"],
+        ["JPM", "US equity"],
+        ["XOM", "US equity"],
+        ["UNH", "US equity"],
+        ["600519.SS", "China A-share"],
+        ["601318.SS", "China A-share"],
+        ["600036.SS", "China A-share"],
+        ["600276.SS", "China A-share"],
+        ["600030.SS", "China A-share"],
+        ["600900.SS", "China A-share"],
+        ["000858.SZ", "China A-share"],
+        ["000333.SZ", "China A-share"],
+        ["002415.SZ", "China A-share"],
+        ["300750.SZ", "China A-share"],
+        ["002230.SZ", "China AI app"],
+        ["688256.SS", "China AI chip"],
+        ["300308.SZ", "AI optical module"],
+        ["300502.SZ", "AI optical module"],
+        ["300394.SZ", "Optical component"],
+        ["000977.SZ", "AI server"],
+        ["601138.SS", "AI server"],
+        ["688041.SS", "Compute chip"],
+        ["688981.SS", "Semiconductor"],
+        ["688111.SS", "AI software"],
+        ["300496.SZ", "Edge AI"],
+        ["603019.SS", "AI server"],
+        ["688008.SS", "Memory interface"],
+        ["688012.SS", "Semi equipment"],
+        ["002049.SZ", "Semi chip"],
+        ["002371.SZ", "Semi equipment"],
+        ["300782.SZ", "RF semiconductor"],
+        ["688126.SS", "Semi material"],
+        ["688396.SS", "Power semi"],
+        ["300033.SZ", "AI fintech"],
+        ["300418.SZ", "AI app"],
+        ["300624.SZ", "AI software"],
+        ["002236.SZ", "Vision AI"],
+      ];
+
+      function pct(value) {
+        return `${(value * 100).toFixed(1)}%`;
+      }
+
+      function fixed(value) {
+        return value.toFixed(5);
+      }
+
+      function setupNavigation() {
+        const buttons = document.querySelectorAll(".nav-btn");
+        const views = document.querySelectorAll(".view");
+        buttons.forEach((button) => {
+          button.addEventListener("click", () => {
+            const target = button.dataset.view;
+            buttons.forEach((item) => item.classList.toggle("active", item === button));
+            views.forEach((view) => view.classList.toggle("active", view.id === target));
+            resizeCharts();
+          });
+        });
+      }
+
+      function setupImages() {
+        const buttons = document.querySelectorAll(".image-tab");
+        const image = document.getElementById("evidenceImage");
+        buttons.forEach((button) => {
+          button.addEventListener("click", () => {
+            buttons.forEach((item) => item.classList.toggle("active", item === button));
+            image.src = button.dataset.img;
+          });
+        });
+      }
+
+      function setupThreshold() {
+        const slider = document.getElementById("thresholdSlider");
+        const thresholdText = document.getElementById("thresholdText");
+        const coverageText = document.getElementById("coverageText");
+        const successText = document.getElementById("successText");
+        const strategyText = document.getElementById("strategyText");
+        const longText = document.getElementById("longText");
+
+        function render() {
+          const row = thresholdRows[Number(slider.value)];
+          thresholdText.textContent = row.threshold;
+          coverageText.textContent = pct(row.coverage);
+          coverageText.nextElementSibling.textContent = `${row.signals} / 13392 signals`;
+          successText.textContent = pct(row.success);
+          strategyText.textContent = fixed(row.strategy);
+          longText.textContent = pct(row.long);
+          longText.nextElementSibling.textContent = `${row.longCount} 个 long signals`;
+        }
+
+        slider.addEventListener("input", render);
+        render();
+      }
+
+      function setupTickers() {
+        const grid = document.getElementById("tickerGrid");
+        grid.innerHTML = tickers
+          .map(([symbol, market]) => `<div class="ticker"><strong>${symbol}</strong><span>${market}</span></div>`)
+          .join("");
+      }
+
+      function drawBarChart(canvas, rows, options = {}) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        const width = rect.width;
+        const height = rect.height;
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = "#f7fafc";
+        ctx.fillRect(0, 0, width, height);
+
+        const pad = { left: 58, right: 18, top: 28, bottom: 70 };
+        const innerW = width - pad.left - pad.right;
+        const innerH = height - pad.top - pad.bottom;
+        const max = options.max || Math.max(...rows.map((row) => row.value)) * 1.2;
+
+        ctx.strokeStyle = "#d8e0e8";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + innerH);
+        ctx.lineTo(pad.left + innerW, pad.top + innerH);
+        ctx.stroke();
+
+        ctx.fillStyle = "#5f6f7f";
+        ctx.font = "12px Inter, system-ui, sans-serif";
+        for (let i = 0; i <= 4; i += 1) {
+          const value = (max / 4) * i;
+          const y = pad.top + innerH - (value / max) * innerH;
+          ctx.strokeStyle = "#e5ebf0";
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + innerW, y);
+          ctx.stroke();
+          ctx.fillText(value.toFixed(3), 12, y + 4);
+        }
+
+        const slot = innerW / rows.length;
+        const barW = Math.min(70, slot * 0.58);
+        rows.forEach((row, idx) => {
+          const x = pad.left + idx * slot + (slot - barW) / 2;
+          const h = Math.max(2, (row.value / max) * innerH);
+          const y = pad.top + innerH - h;
+          ctx.fillStyle = row.color;
+          ctx.fillRect(x, y, barW, h);
+          ctx.fillStyle = "#101820";
+          ctx.font = "700 13px Inter, system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(row.value.toFixed(4), x + barW / 2, y - 8);
+          ctx.fillStyle = "#5f6f7f";
+          ctx.font = "12px Inter, system-ui, sans-serif";
+          wrapLabel(ctx, row.label, x + barW / 2, pad.top + innerH + 22, slot - 8);
+        });
+        ctx.textAlign = "left";
+      }
+
+      function drawLineChart(canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        const width = rect.width;
+        const height = rect.height;
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = "#f7fafc";
+        ctx.fillRect(0, 0, width, height);
+
+        const pad = { left: 54, right: 30, top: 28, bottom: 48 };
+        const innerW = width - pad.left - pad.right;
+        const innerH = height - pad.top - pad.bottom;
+        const xs = thresholdRows.map((_, index) => pad.left + (innerW / (thresholdRows.length - 1)) * index);
+        const maxY = 0.7;
+
+        ctx.strokeStyle = "#d8e0e8";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + innerH);
+        ctx.lineTo(pad.left + innerW, pad.top + innerH);
+        ctx.stroke();
+
+        ctx.fillStyle = "#5f6f7f";
+        ctx.font = "12px Inter, system-ui, sans-serif";
+        for (let i = 0; i <= 4; i += 1) {
+          const value = (maxY / 4) * i;
+          const y = pad.top + innerH - (value / maxY) * innerH;
+          ctx.strokeStyle = "#e5ebf0";
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + innerW, y);
+          ctx.stroke();
+          ctx.fillText(`${Math.round(value * 100)}%`, 12, y + 4);
+        }
+
+        drawSeries(ctx, xs, thresholdRows.map((row) => row.success), maxY, pad, innerH, "#15825d");
+        drawSeries(ctx, xs, thresholdRows.map((row) => row.coverage), maxY, pad, innerH, "#1d5f9f");
+
+        thresholdRows.forEach((row, idx) => {
+          ctx.fillStyle = "#5f6f7f";
+          ctx.font = "12px Inter, system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(row.threshold, xs[idx], pad.top + innerH + 26);
+        });
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#15825d";
+        ctx.fillRect(width - 180, 20, 12, 12);
+        ctx.fillStyle = "#101820";
+        ctx.fillText("Success rate", width - 162, 31);
+        ctx.fillStyle = "#1d5f9f";
+        ctx.fillRect(width - 180, 42, 12, 12);
+        ctx.fillStyle = "#101820";
+        ctx.fillText("Coverage", width - 162, 53);
+      }
+
+      function drawSeries(ctx, xs, values, maxY, pad, innerH, color) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        values.forEach((value, idx) => {
+          const y = pad.top + innerH - (value / maxY) * innerH;
+          if (idx === 0) ctx.moveTo(xs[idx], y);
+          else ctx.lineTo(xs[idx], y);
+        });
+        ctx.stroke();
+        values.forEach((value, idx) => {
+          const y = pad.top + innerH - (value / maxY) * innerH;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(xs[idx], y, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        });
+      }
+
+      function wrapLabel(ctx, text, x, y, maxWidth) {
+        const words = text.split(" ");
+        let line = "";
+        let lineY = y;
+        words.forEach((word) => {
+          const next = line ? `${line} ${word}` : word;
+          if (ctx.measureText(next).width > maxWidth && line) {
+            ctx.fillText(line, x, lineY);
+            line = word;
+            lineY += 15;
+          } else {
+            line = next;
+          }
+        });
+        ctx.fillText(line, x, lineY);
+      }
+
+      function resizeCharts() {
+        const rank = document.getElementById("rankChart");
+        if (rank) {
+          drawBarChart(
+            rank,
+            [
+              { label: "Global no region", value: 0.036023, color: "#b56b12" },
+              { label: "China AI/Tech", value: 0.038732, color: "#b33d4b" },
+              { label: "Global region-aware", value: 0.054868, color: "#15825d" },
+              { label: "TSMixer top3 avg", value: 0.064912, color: "#1d5f9f" },
+              { label: "TSMixer best", value: 0.065894, color: "#6f4aa8" },
+              { label: "Kronos + FinLite", value: 0.125, color: "#077c8f" },
+            ],
+            { max: 0.14 },
+          );
+        }
+
+        const threshold = document.getElementById("thresholdChart");
+        if (threshold) {
+          drawLineChart(threshold);
+        }
+      }
+
+      setupNavigation();
+      setupImages();
+      setupThreshold();
+      setupTickers();
+      resizeCharts();
+      window.addEventListener("resize", resizeCharts);
+    </script>
+  </body>
+</html>

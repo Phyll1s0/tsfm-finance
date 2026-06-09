@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>P56 论文 Benchmark 对齐页</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f4;
+      --surface: #ffffff;
+      --surface-2: #eef2ef;
+      --ink: #18222c;
+      --muted: #66717a;
+      --line: #d5ded7;
+      --green: #176f55;
+      --blue: #1f5f93;
+      --amber: #9b6414;
+      --red: #a5404c;
+      --violet: #7253a3;
+      --shadow: 0 12px 28px rgba(24, 34, 44, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+    button { font: inherit; }
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 22px 18px;
+      border-right: 1px solid var(--line);
+      background: #ffffff;
+      display: grid;
+      align-content: start;
+      gap: 16px;
+    }
+    .brand {
+      display: grid;
+      gap: 8px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand strong {
+      font-size: 20px;
+      line-height: 1.2;
+    }
+    .brand span,
+    .muted {
+      color: var(--muted);
+    }
+    .brand span {
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .nav {
+      display: grid;
+      gap: 8px;
+    }
+    .nav button {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      text-align: left;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+    .nav button.active {
+      border-color: #aacdbc;
+      background: #eef8f3;
+      color: var(--green);
+      font-weight: 760;
+    }
+    .source {
+      border: 1px solid #dfc789;
+      background: #fffaf0;
+      color: #705013;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .source a {
+      color: #7a510e;
+      font-weight: 760;
+    }
+    main {
+      min-width: 0;
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 28px;
+      line-height: 1.15;
+    }
+    h2 {
+      font-size: 18px;
+      line-height: 1.25;
+    }
+    h3 {
+      font-size: 14px;
+      line-height: 1.25;
+    }
+    .lead {
+      margin-top: 8px;
+      max-width: 980px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .stamp {
+      min-width: 246px;
+      border: 1px solid #aacdbc;
+      background: #eef8f3;
+      color: #0f6048;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .metric {
+      min-height: 112px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: grid;
+      align-content: space-between;
+      gap: 9px;
+    }
+    .metric .label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .metric .value {
+      font-size: 24px;
+      line-height: 1;
+      font-weight: 800;
+    }
+    .metric .foot {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .section {
+      display: none;
+      gap: 16px;
+    }
+    .section.active {
+      display: grid;
+    }
+    .band {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+    .band-title {
+      display: grid;
+      gap: 6px;
+    }
+    .band-title p {
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 13px;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(280px, 0.88fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .bars {
+      display: grid;
+      gap: 10px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 168px minmax(120px, 1fr) 92px;
+      gap: 10px;
+      align-items: center;
+      min-height: 32px;
+    }
+    .bar-label {
+      font-size: 12px;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    .bar-track {
+      height: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      min-width: 2px;
+      background: var(--blue);
+    }
+    .bar-fill.green { background: var(--green); }
+    .bar-fill.amber { background: var(--amber); }
+    .bar-fill.red { background: var(--red); }
+    .bar-fill.violet { background: var(--violet); }
+    .bar-value {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      background: #ffffff;
+    }
+    th,
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      font-size: 12px;
+      line-height: 1.35;
+      vertical-align: top;
+    }
+    th {
+      color: #52606b;
+      background: #f4f7f5;
+      font-weight: 760;
+    }
+    td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    tr:last-child td {
+      border-bottom: 0;
+    }
+    .callouts {
+      display: grid;
+      gap: 10px;
+    }
+    .callout {
+      border: 1px solid var(--line);
+      background: #fbfcfb;
+      padding: 12px;
+      display: grid;
+      gap: 6px;
+      min-height: 88px;
+    }
+    .callout strong {
+      font-size: 13px;
+    }
+    .callout p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      min-height: 28px;
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      padding: 0 9px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .badge.good {
+      border-color: #aacdbc;
+      background: #eef8f3;
+      color: var(--green);
+    }
+    .badge.warn {
+      border-color: #dfc789;
+      background: #fffaf0;
+      color: var(--amber);
+    }
+    .badge.bad {
+      border-color: #e3b3b8;
+      background: #fff5f6;
+      color: var(--red);
+    }
+    .matrix {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .paper {
+      min-height: 210px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      padding: 14px;
+      display: grid;
+      align-content: start;
+      gap: 10px;
+    }
+    .paper h3 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .paper small {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+    }
+    .paper p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .mini {
+      border: 1px solid var(--line);
+      background: #fbfcfb;
+      padding: 10px;
+      min-height: 82px;
+      display: grid;
+      gap: 5px;
+    }
+    .mini span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .mini strong {
+      font-size: 18px;
+      line-height: 1;
+    }
+    a {
+      color: var(--blue);
+      font-weight: 760;
+    }
+    @media (max-width: 980px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+      aside {
+        position: static;
+        height: auto;
+      }
+      .nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      header,
+      .split,
+      .matrix {
+        grid-template-columns: 1fr;
+      }
+      .metric-grid,
+      .mini-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 620px) {
+      main {
+        padding: 14px;
+      }
+      aside {
+        padding: 16px 14px;
+      }
+      .nav,
+      .metric-grid,
+      .mini-grid {
+        grid-template-columns: 1fr;
+      }
+      .bar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .bar-value {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <strong>P56 Benchmark 对齐</strong>
+        <span>把 TimesFM、Chronos、Kronos 的评价口径拆开，分别回答 forecasting、概率预测、金融 K线排序和 volatility。</span>
+      </div>
+      <nav class="nav" aria-label="Benchmark sections">
+        <button class="active" data-section="overview">总览矩阵</button>
+        <button data-section="forecasting">Forecasting / WQL</button>
+        <button data-section="kline">K-line 排序</button>
+        <button data-section="volatility">Volatility 审计</button>
+      </nav>
+      <div class="source">
+        数据来自 P56 远端实验结果。关键文件：
+        <a href="../results/metrics/p56_same_date_return_benchmark_report.md">return</a>、
+        <a href="../results/metrics/p56e_volatility_frozen_slice_audit_report.md">volatility</a>、
+        <a href="../results/metrics/p56_5_chronos_style_probabilistic_benchmark_report.md">WQL</a>。
+      </div>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <h1>论文式 Benchmark 看板</h1>
+          <p class="lead">这个页面的核心不是把所有指标混在一起排名，而是展示每篇论文到底看什么、我们已经覆盖什么、哪些结论必须保守写。</p>
+        </div>
+        <div class="stamp">
+          更新时间：2026-06-05<br />
+          当前状态：P56.1-P56.5 已完成，P56.6 展示页已生成
+        </div>
+      </header>
+
+      <section class="section active" id="overview">
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="label">TimesFM / Chronos 通用 forecasting</div>
+            <div class="value">0.9053</div>
+            <div class="foot">Chronos-small mean scaled MAE，仍是强 baseline</div>
+          </div>
+          <div class="metric">
+            <div class="label">Chronos-style probability</div>
+            <div class="value">0.8216</div>
+            <div class="foot">FinLiteAdaptive relative WQL vs random walk</div>
+          </div>
+          <div class="metric">
+            <div class="label">Kronos-style return RankIC</div>
+            <div class="value">0.1263</div>
+            <div class="foot">P51 h30 same-date RankIC，高于 Ridge h30=0.1144</div>
+          </div>
+          <div class="metric">
+            <div class="label">Volatility MAE audit</div>
+            <div class="value">4/5</div>
+            <div class="foot">h5 stack 半年度切片胜率；h20/h30 为 3/5</div>
+          </div>
+        </div>
+
+        <div class="matrix">
+          <div class="paper">
+            <h3>TimesFM <small>点预测</small></h3>
+            <p>关注通用单变量 forecasting，主要看 scaled MAE / MAE。它约束我们的结论：不能因为股票 RankIC 好，就说通用 TSFM 被超过。</p>
+            <div class="badge-row">
+              <span class="badge good">已覆盖 Card A</span>
+              <span class="badge warn">我们未赢 Chronos-small</span>
+            </div>
+          </div>
+          <div class="paper">
+            <h3>Chronos <small>概率预测</small></h3>
+            <p>关注 tokenized time series 的 WQL / MASE。P56.5 已补 WQL 和 coverage，但当前是统一 residual wrapper，不是原生 sample-path WQL。</p>
+            <div class="badge-row">
+              <span class="badge good">已补 WQL</span>
+              <span class="badge warn">仍需原生 samples</span>
+            </div>
+          </div>
+          <div class="paper">
+            <h3>Kronos <small>金融 K线</small></h3>
+            <p>关注多资产 K-line、IC/RankIC、volatility 与投资模拟。我们的主创新应该放在 K线结构、横截面排序和审计严谨性上。</p>
+            <div class="badge-row">
+              <span class="badge good">return 已覆盖</span>
+              <span class="badge good">volatility 已覆盖</span>
+              <span class="badge warn">投资模拟待补强</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="forecasting">
+        <div class="band">
+          <div class="band-title">
+            <h2>Card A / A2: Monash Bitcoin Forecasting 与概率预测</h2>
+            <p>点预测仍以 Chronos-small 为强基线；概率侧 P56.5 用同一 residual quantile wrapper 给已有点预测补 WQL。</p>
+          </div>
+          <div class="split">
+            <div class="bars" aria-label="relative WQL chart">
+              <div class="bar-row">
+                <span class="bar-label">drift_30 rel WQL</span>
+                <span class="bar-track"><span class="bar-fill green" style="width:72.6%"></span></span>
+                <span class="bar-value">0.7257</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">FinLiteAdaptive rel WQL</span>
+                <span class="bar-track"><span class="bar-fill blue" style="width:82.2%"></span></span>
+                <span class="bar-value">0.8216</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">random_walk rel WQL</span>
+                <span class="bar-track"><span class="bar-fill amber" style="width:100%"></span></span>
+                <span class="bar-value">1.0000</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">ChronosTiny rel WQL</span>
+                <span class="bar-track"><span class="bar-fill red" style="width:100%"></span></span>
+                <span class="bar-value">1.5602</span>
+              </div>
+            </div>
+            <div class="callouts">
+              <div class="callout">
+                <strong>可写结论</strong>
+                <p>FinLiteAdaptive 在 residual-wrapper WQL 上相对 random walk 改善 17.84%，coverage80=0.7815。</p>
+              </div>
+              <div class="callout">
+                <strong>必须保守</strong>
+                <p>drift_30 的 WQL 更低；并且这不是 Chronos-small/TimesFM 的原生 sample-path WQL。</p>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>model</th>
+                  <th class="num">mean WQL</th>
+                  <th class="num">rel WQL vs RW</th>
+                  <th class="num">MASE</th>
+                  <th class="num">coverage80</th>
+                  <th>解释</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>drift_30</td><td class="num">0.0815</td><td class="num">0.7257</td><td class="num">3.6147</td><td class="num">0.5741</td><td>WQL 最低但 coverage 偏低</td></tr>
+                <tr><td>FinLiteAdaptive</td><td class="num">0.0923</td><td class="num">0.8216</td><td class="num">3.4100</td><td class="num">0.7815</td><td>概率外壳下有正结果</td></tr>
+                <tr><td>random_walk</td><td class="num">0.1124</td><td class="num">1.0000</td><td class="num">3.2105</td><td class="num">0.7731</td><td>naive reference</td></tr>
+                <tr><td>amazon/chronos-t5-tiny</td><td class="num">0.1753</td><td class="num">1.5602</td><td class="num">3.2457</td><td class="num">0.8074</td><td>不是原生 quantile 输出</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="kline">
+        <div class="band">
+          <div class="band-title">
+            <h2>Card B2: all-A same-date return ranking</h2>
+            <p>这里严格看同日期横截面 RankIC。P51 continuous Patch Transformer 是当前 return-ranking 主线，P53 token adapter 是探索线。</p>
+          </div>
+          <div class="mini-grid">
+            <div class="mini"><span>P51 h5 RankIC</span><strong>0.0986</strong></div>
+            <div class="mini"><span>P51 h20 RankIC</span><strong>0.1219</strong></div>
+            <div class="mini"><span>P51 h30 RankIC</span><strong>0.1263</strong></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>model</th>
+                  <th class="num">h5</th>
+                  <th class="num">h20</th>
+                  <th class="num">h30</th>
+                  <th>定位</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Ridge K-line baseline</td><td class="num">0.0992</td><td class="num">0.1184</td><td class="num">0.1144</td><td>强线性基线</td></tr>
+                <tr><td>P51 context60 no-CE</td><td class="num">0.0986</td><td class="num">0.1219</td><td class="num">0.1263</td><td>当前 return-ranking 主模型</td></tr>
+                <tr><td>P53 full-test rank ensemble</td><td class="num">0.0677</td><td class="num">0.0799</td><td class="num">0.0888</td><td>token adapter 正向探索，但未超过 P51/Ridge</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="badge-row">
+            <span class="badge good">同日期比较已补</span>
+            <span class="badge warn">P53 不能写成全股票池最强</span>
+            <span class="badge good">P51 h20/h30 高于 Ridge</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="volatility">
+        <div class="band">
+          <div class="band-title">
+            <h2>Card B3: realized volatility forecasting</h2>
+            <p>单独训练 Transformer volatility head 仍输 Ridge；真正有效的是 Ridge-base + Transformer stack 的校准组合。</p>
+          </div>
+          <div class="split">
+            <div class="bars" aria-label="volatility mae chart">
+              <div class="bar-row">
+                <span class="bar-label">h5 Ridge MAE</span>
+                <span class="bar-track"><span class="bar-fill amber" style="width:100%"></span></span>
+                <span class="bar-value">0.023938</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">h5 stack MAE</span>
+                <span class="bar-track"><span class="bar-fill green" style="width:98.8%"></span></span>
+                <span class="bar-value">0.023648</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">h20 Ridge MAE</span>
+                <span class="bar-track"><span class="bar-fill amber" style="width:100%"></span></span>
+                <span class="bar-value">0.042168</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">h20 stack MAE</span>
+                <span class="bar-track"><span class="bar-fill green" style="width:99.0%"></span></span>
+                <span class="bar-value">0.041759</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">h30 Ridge MAE</span>
+                <span class="bar-track"><span class="bar-fill amber" style="width:100%"></span></span>
+                <span class="bar-value">0.048768</span>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">h30 stack MAE</span>
+                <span class="bar-track"><span class="bar-fill green" style="width:99.2%"></span></span>
+                <span class="bar-value">0.048575</span>
+              </div>
+            </div>
+            <div class="callouts">
+              <div class="callout">
+                <strong>稳健性</strong>
+                <p>frozen half-year 审计里 stack 的平均 MAE lift 为正；h5/h20/h30 胜率为 4/5、3/5、3/5。</p>
+              </div>
+              <div class="callout">
+                <strong>负结果</strong>
+                <p>P56.4f 简单 regime gate 在 h30 上过拟合 validation，test MAE=0.048928，低于 stack 与 Ridge。</p>
+              </div>
+              <div class="callout">
+                <strong>报告写法</strong>
+                <p>可写成“校准组合有 MAE 改善倾向”，不能写成“全面支配 Ridge”。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const buttons = Array.from(document.querySelectorAll(".nav button"));
+    const sections = Array.from(document.querySelectorAll(".section"));
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        buttons.forEach((item) => item.classList.remove("active"));
+        sections.forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        document.getElementById(button.dataset.section).classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>

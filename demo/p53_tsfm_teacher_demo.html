@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>P53 金融 TSFM Token Adapter Demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef3f8;
+      --ink: #17212b;
+      --muted: #657483;
+      --line: #d6e0ea;
+      --blue: #1e5f99;
+      --green: #15745b;
+      --amber: #9a6515;
+      --red: #ad3f4d;
+      --slate: #334155;
+      --shadow: 0 14px 34px rgba(20, 33, 43, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+    button { font: inherit; }
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 286px minmax(0, 1fr);
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: #ffffff;
+      border-right: 1px solid var(--line);
+      padding: 22px 18px;
+      display: grid;
+      align-content: start;
+      gap: 16px;
+    }
+    .brand {
+      display: grid;
+      gap: 8px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand strong {
+      font-size: 20px;
+      line-height: 1.2;
+    }
+    .brand span,
+    .muted {
+      color: var(--muted);
+    }
+    .brand span {
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .nav {
+      display: grid;
+      gap: 8px;
+    }
+    .nav button {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      text-align: left;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+    .nav button.active {
+      border-color: #b7d7cb;
+      background: #eff8f3;
+      color: var(--green);
+      font-weight: 760;
+    }
+    .note {
+      border: 1px solid #e2c98c;
+      background: #fffaf0;
+      color: #715013;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .note a {
+      color: #715013;
+      font-weight: 760;
+    }
+    main {
+      min-width: 0;
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 28px;
+      line-height: 1.15;
+    }
+    h2 {
+      font-size: 18px;
+      line-height: 1.25;
+    }
+    h3 {
+      font-size: 14px;
+      line-height: 1.25;
+    }
+    .lead {
+      margin-top: 8px;
+      max-width: 940px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .stamp {
+      min-width: 220px;
+      border: 1px solid #b7d7cb;
+      background: #eff8f3;
+      color: #0f6048;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .metric {
+      min-height: 112px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: grid;
+      align-content: space-between;
+      gap: 9px;
+    }
+    .metric .label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .metric .value {
+      font-size: 24px;
+      line-height: 1;
+      font-weight: 820;
+    }
+    .metric .hint {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+    .section {
+      display: none;
+      gap: 14px;
+    }
+    .section.active {
+      display: grid;
+    }
+    .panel {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .subhead {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 10px;
+    }
+    .subhead p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th,
+    td {
+      padding: 8px 7px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 760;
+      background: #f7fafc;
+    }
+    td:first-child,
+    th:first-child {
+      padding-left: 9px;
+    }
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+    }
+    .table-wrap table {
+      min-width: 820px;
+    }
+    .story {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .story-step {
+      min-height: 158px;
+      border: 1px solid var(--line);
+      background: #fbfcfd;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+    .story-step b {
+      color: var(--blue);
+      font-size: 12px;
+    }
+    .story-step strong {
+      font-size: 14px;
+      line-height: 1.25;
+    }
+    .story-step p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .bar-list {
+      display: grid;
+      gap: 10px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 168px 1fr 78px;
+      gap: 10px;
+      align-items: center;
+      font-size: 12px;
+    }
+    .bar-track {
+      height: 12px;
+      border: 1px solid var(--line);
+      background: #eef3f7;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--green);
+      width: var(--w);
+    }
+    .bar-fill.warn { background: var(--amber); }
+    .bar-fill.bad { background: var(--red); }
+    .callout {
+      border-left: 3px solid var(--blue);
+      background: #f1f7fd;
+      padding: 12px;
+      color: #29445d;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .risk {
+      border-left-color: var(--red);
+      background: #fff7f8;
+      color: #74313a;
+    }
+    .ok {
+      border-left-color: var(--green);
+      background: #f0f8f4;
+      color: #225945;
+    }
+    .code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      background: #f7fafc;
+      border: 1px solid var(--line);
+      padding: 12px;
+      white-space: pre-wrap;
+    }
+    @media (max-width: 1080px) {
+      .app { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; }
+      .nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      header,
+      .grid-2,
+      .grid-3,
+      .story {
+        grid-template-columns: 1fr;
+      }
+      .metric-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 640px) {
+      main { padding: 14px; }
+      aside { padding: 14px; }
+      .metric-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 23px; }
+      .nav { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <strong>FinLite P53 TSFM</strong>
+        <span>从 TimesFM / Chronos / Kronos 思想到全 A token-adapter 排序系统</span>
+      </div>
+      <nav class="nav" aria-label="Demo sections">
+        <button class="active" data-section="overview">总览</button>
+        <button data-section="papers">论文映射</button>
+        <button data-section="experiments">实验链路</button>
+        <button data-section="audit">交易审计</button>
+        <button data-section="talk">答辩口径</button>
+      </nav>
+      <div class="note">研究演示，不构成投资建议。模型输出是横截面排序信号，不是买卖指令。<br /><a href="p56_benchmark_dashboard.html">打开 P56 benchmark 看板</a></div>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <h1>金融 TSFM Token Adapter：有限算力下的 K线语言与中线排序</h1>
+          <p class="lead">P53 把项目主线从 HGB 纠正回 Transformer：先复现 Kronos-style token LM，再训练 return-aware learned tokenizer，最后用 horizon-conditioned adapter 和 multi-seed rank ensemble 做 h20/h30 中线排序。</p>
+        </div>
+        <div class="stamp">更新时间：2026-06-05<br />主结果：P53.13.7 + P53.15</div>
+      </header>
+
+      <section class="section active" id="overview">
+        <div class="metric-grid">
+          <div class="metric"><div class="label">主模型 weighted RankIC</div><div class="value">0.0753</div><div class="hint">P53.13.7 rank-mean ensemble</div></div>
+          <div class="metric"><div class="label">h20 RankIC</div><div class="value">0.0794</div><div class="hint">中线排序主证据</div></div>
+          <div class="metric"><div class="label">h30 RankIC</div><div class="value">0.0819</div><div class="hint">长一点的中线信号</div></div>
+          <div class="metric"><div class="label">h20 成本后收益</div><div class="value">1.32%</div><div class="hint">Top20 long-only, nonoverlap, 10bps</div></div>
+          <div class="metric"><div class="label">h30 成本后收益</div><div class="value">2.68%</div><div class="hint">Top20 long-only, nonoverlap, 10bps</div></div>
+        </div>
+
+        <div class="panel">
+          <div class="subhead">
+            <div>
+              <h2>最终模型流程</h2>
+              <p>从连续时序 Transformer 到金融 K线 token，再到 horizon-conditioned ranking adapter</p>
+            </div>
+          </div>
+          <div class="story">
+            <div class="story-step"><b>P51</b><strong>Patch Transformer</strong><p>借鉴 TimesFM 的 patch 思想，用连续 OHLCV/K线序列做多周期收益排序。</p></div>
+            <div class="story-step"><b>P52</b><strong>Kronos-style Token LM</strong><p>手写 close/body/range/volume token，复现 next-token CE 的市场语言模型。</p></div>
+            <div class="story-step"><b>P53.4</b><strong>负结果定位</strong><p>reconstruction tokenizer 能重构 K线，但多步收益排序退化，说明目标不对齐。</p></div>
+            <div class="story-step"><b>P53.9</b><strong>Return-aware Tokenizer</strong><p>在 tokenizer 阶段加入未来收益和方向辅助目标，让 token 保留收益信息。</p></div>
+            <div class="story-step"><b>P53.11</b><strong>Horizon Adapter</strong><p>放弃纯 next-token 作为最终头，改用显式 horizon-conditioned adapter。</p></div>
+            <div class="story-step"><b>P53.13.7</b><strong>Rank Ensemble</strong><p>三个 seed 重新预测后做同日 rank 平均，weighted RankIC 提升到 0.0753。</p></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="subhead"><h2>RankIC 主结果</h2><p>越高代表同日横截面排序越接近未来收益排序</p></div>
+            <div class="bar-list">
+              <div class="bar-row"><span>seed7 adapted</span><div class="bar-track"><div class="bar-fill warn" style="--w: 77%"></div></div><b>0.0587</b></div>
+              <div class="bar-row"><span>seed42 adapted</span><div class="bar-track"><div class="bar-fill" style="--w: 88%"></div></div><b>0.0669</b></div>
+              <div class="bar-row"><span>seed2026 adapted</span><div class="bar-track"><div class="bar-fill" style="--w: 84%"></div></div><b>0.0639</b></div>
+              <div class="bar-row"><span>rank_mean_ensemble</span><div class="bar-track"><div class="bar-fill" style="--w: 100%"></div></div><b>0.0753</b></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="subhead"><h2>最终边界</h2><p>把成功周期和失败周期分开讲</p></div>
+            <div class="callout ok">h20/h30 是最终主周期：RankIC 强，并且在 nonoverlap + 10bps 成本审计后仍为正。</div>
+            <div style="height:10px"></div>
+            <div class="callout">h5 只作为研究候选辅助：long-only 小正，但 long-short 价差弱。</div>
+            <div style="height:10px"></div>
+            <div class="callout risk">h1 是负结果：隔日任务在成本后亏损，不作为最终主任务。</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="papers">
+        <div class="panel">
+          <div class="subhead"><h2>和 TimesFM / Chronos / Kronos 的关系</h2><p>不是照搬论文，而是复现机制、诊断错配、再做有限算力改造</p></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>来源思想</th><th>论文机制</th><th>本项目实现</th><th>得到的知识</th></tr></thead>
+              <tbody>
+                <tr><td>TimesFM</td><td>连续数值 patch forecasting</td><td>P51 Patch Transformer</td><td>连续 K线序列建模有增益，但扩大股票池不自动提升</td></tr>
+                <tr><td>Chronos</td><td>数值离散 token + CE 概率预测</td><td>P52/P53 token LM probe</td><td>tokenization 可复现，但 CE 和收益排序目标存在错配</td></tr>
+                <tr><td>Kronos</td><td>金融 OHLCV tokenizer + decoder-only LM</td><td>K线 s1/s2 token、return-aware tokenizer</td><td>金融 token 必须服务未来收益，而不只是重构 K线</td></tr>
+                <tr><td>本项目</td><td>课程算力有限</td><td>learned tokenizer + horizon adapter + rank ensemble</td><td>用小模型做出可审计的金融 TSFM-lite 方案</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="panel"><h3>不同 1：任务目标</h3><p class="lead">论文常做未来值 forecasting；我们做同日横截面收益排序，用 RankIC 和组合审计评价。</p></div>
+          <div class="panel"><h3>不同 2：训练目标</h3><p class="lead">纯 reconstruction 或 next-token CE 不够；我们加入 return-aware / horizon-aware 下游监督。</p></div>
+          <div class="panel"><h3>不同 3：金融审计</h3><p class="lead">最终不只报模型分数，还报成本、换手、nonoverlap 和 frozen-tail 边界。</p></div>
+        </div>
+      </section>
+
+      <section class="section" id="experiments">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="subhead"><h2>Tokenizer 诊断</h2><p>重构好不等于预测好</p></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>branch</th><th>h1</th><th>h5</th><th>h20</th><th>h30</th><th>结论</th></tr></thead>
+                <tbody>
+                  <tr><td>P53 reconstruction tokenizer</td><td>0.0330</td><td>0.0311</td><td>0.0243</td><td>0.0192</td><td>多步退化</td></tr>
+                  <tr><td>P53.6 return-aware tokenizer</td><td>0.0155</td><td>0.0498</td><td>0.0711</td><td>0.0791</td><td>收益监督有效</td></tr>
+                  <tr><td>P53.9 horizon-aware tokenizer</td><td>0.0317</td><td>0.0547</td><td>0.0735</td><td>0.0810</td><td>长周期权重有效</td></tr>
+                  <tr><td>P53.13.5 h5-aware tokenizer</td><td>0.0395</td><td>0.0683</td><td>0.0831</td><td>0.0773</td><td>tokenizer probe 强</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="subhead"><h2>Adapter 诊断</h2><p>probe 强不等于下游强</p></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>branch</th><th>h5</th><th>h20</th><th>h30</th><th>weighted</th><th>结论</th></tr></thead>
+                <tbody>
+                  <tr><td>original 1000 adapter</td><td>0.0494</td><td>0.0575</td><td>0.0579</td><td>0.0544</td><td>迁移可用但弱</td></tr>
+                  <tr><td>adapted 1000 adapter</td><td>0.0404</td><td>0.0574</td><td>0.0676</td><td>0.0587</td><td>h30/weighted 提升</td></tr>
+                  <tr><td>official Kronos token adapter</td><td>0.0413</td><td>0.0534</td><td>0.0618</td><td>0.0542</td><td>官方 token 有信号但未胜出</td></tr>
+                  <tr><td>h5-aware + long adapter</td><td>0.0466</td><td>0.0474</td><td>0.0506</td><td>0.0477</td><td>下游未接住</td></tr>
+                  <tr><td>h5-aware + h5-balanced</td><td>0.0310</td><td>0.0586</td><td>0.0633</td><td>0.0566</td><td>简单调权重无效</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="subhead"><h2>P53.13.7 多 seed ensemble</h2><p>真正重跑逐样本预测后做 ensemble，不是平均已有 RankIC</p></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>branch</th><th>h1</th><th>h5</th><th>h20</th><th>h30</th><th>weighted</th><th>macro</th></tr></thead>
+              <tbody>
+                <tr><td>seed7 adapted</td><td>0.0157</td><td>0.0404</td><td>0.0574</td><td>0.0676</td><td>0.0587</td><td>0.0453</td></tr>
+                <tr><td>seed42 adapted</td><td>0.0111</td><td>0.0394</td><td>0.0768</td><td>0.0700</td><td>0.0669</td><td>0.0493</td></tr>
+                <tr><td>seed2026 adapted</td><td>0.0247</td><td>0.0423</td><td>0.0659</td><td>0.0704</td><td>0.0639</td><td>0.0508</td></tr>
+                <tr><td>raw_mean_ensemble</td><td>0.0234</td><td>0.0532</td><td>0.0800</td><td>0.0821</td><td>0.0758</td><td>0.0597</td></tr>
+                <tr><td>rank_mean_ensemble</td><td>0.0231</td><td>0.0515</td><td>0.0794</td><td>0.0819</td><td>0.0753</td><td>0.0590</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="audit">
+        <div class="panel">
+          <div class="subhead"><h2>P53.15 交易成本与 frozen-tail 审计</h2><p>Top20, 10bps, nonoverlap；主读 h20/h30</p></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>period</th><th>horizon</th><th>strategy</th><th>windows</th><th>net holding</th><th>annualized</th><th>max drawdown</th><th>positive</th></tr></thead>
+              <tbody>
+                <tr><td>all</td><td>h1</td><td>long_only_top20</td><td>552</td><td>-0.0010</td><td>-0.2526</td><td>-0.4877</td><td>0.4837</td></tr>
+                <tr><td>all</td><td>h5</td><td>long_only_top20</td><td>114</td><td>0.0010</td><td>0.0484</td><td>-0.3148</td><td>0.5439</td></tr>
+                <tr><td>all</td><td>h20</td><td>long_only_top20</td><td>30</td><td>0.0132</td><td>0.1660</td><td>-0.1198</td><td>0.6333</td></tr>
+                <tr><td>all</td><td>h20</td><td>long_short_top_bottom20</td><td>30</td><td>0.0110</td><td>0.1385</td><td>-0.0530</td><td>0.7000</td></tr>
+                <tr><td>all</td><td>h30</td><td>long_only_top20</td><td>20</td><td>0.0268</td><td>0.2251</td><td>-0.1980</td><td>0.5500</td></tr>
+                <tr><td>all</td><td>h30</td><td>long_short_top_bottom20</td><td>20</td><td>0.0100</td><td>0.0837</td><td>-0.1234</td><td>0.6500</td></tr>
+                <tr><td>frozen120</td><td>h20</td><td>long_only_top20</td><td>6</td><td>0.0277</td><td>0.3492</td><td>-0.0147</td><td>0.6667</td></tr>
+                <tr><td>frozen120</td><td>h30</td><td>long_only_top20</td><td>4</td><td>0.0300</td><td>0.2524</td><td>-0.0587</td><td>0.7500</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="panel"><h3>可以主张</h3><p class="lead">h20/h30 中线排序能从 RankIC 转化到成本后组合收益。</p></div>
+          <div class="panel"><h3>必须克制</h3><p class="lead">frozen h20/h30 nonoverlap 只有 6/4 个窗口，只能作为 sanity check。</p></div>
+          <div class="panel"><h3>不能主张</h3><p class="lead">不能说模型可实盘，也不能说 h1 或 h5 多空已经稳定盈利。</p></div>
+        </div>
+      </section>
+
+      <section class="section" id="talk">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="subhead"><h2>答辩 60 秒版本</h2><p>适合开场或总结</p></div>
+            <div class="code">我们没有声称训练出了超过 Kronos 的大模型。
+我们的贡献是在有限算力下复现并拆解 TimesFM、Chronos、Kronos 的关键机制：
+TimesFM 给我们连续 patch Transformer 的思路，
+Chronos 给我们 tokenization + CE 的时间序列语言模型思路，
+Kronos 说明金融 OHLCV K线需要专门市场语言。
+
+实验发现，纯 reconstruction tokenizer 和 next-token CE 与收益排序目标存在错配。
+所以我们提出 return-aware learned tokenizer + horizon-conditioned token adapter。
+在 all-A 1000 股票池上，multi-seed rank ensemble 的 weighted RankIC 达到 0.075281。
+进一步交易审计显示，h20/h30 在 10bps 成本和 nonoverlap 口径下仍能转成正的 Top20 组合收益。</div>
+          </div>
+          <div class="panel">
+            <div class="subhead"><h2>老师追问速答</h2><p>把敏感问题讲清楚</p></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>问题</th><th>回答口径</th></tr></thead>
+                <tbody>
+                  <tr><td>你超过 Kronos 了吗？</td><td>没有声称超过论文级大模型；我们做的是有限算力下的机制复现、任务适配和金融审计。</td></tr>
+                  <tr><td>为什么不用 h1 预测明天？</td><td>h1 在 10bps 成本后为负，是明确负结果；最终主任务是 h20/h30 中线排序。</td></tr>
+                  <tr><td>创新点在哪里？</td><td>return-aware tokenizer、horizon-conditioned adapter、multi-seed rank ensemble、交易审计闭环。</td></tr>
+                  <tr><td>这是不是推荐股票？</td><td>不是。它是研究排序信号，需要风险过滤和未来标签回填。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const buttons = Array.from(document.querySelectorAll(".nav button"));
+    const sections = Array.from(document.querySelectorAll(".section"));
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        buttons.forEach((item) => item.classList.remove("active"));
+        sections.forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        document.getElementById(button.dataset.section).classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>
