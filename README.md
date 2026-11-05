@@ -27,7 +27,7 @@
 
 ## 快速运行检查
 
-从仓库根目录执行以下命令，可以在合成数据上检查模型前向计算。
+在仓库根目录使用 Python 3.12 和 CPU 即可运行。以下命令适用于 macOS 或 Linux。
 
 ```bash
 python3 -m venv .venv
@@ -35,6 +35,18 @@ source .venv/bin/activate
 python -m pip install numpy pandas torch
 python scripts/run_submission_smoke.py
 ```
+
+脚本随机初始化模型，用 60 个合成资产、24 个日期做一次前向计算。终端应显示 `sample_count=1440`、`expert_count=6` 对应的两列，以及各专家获得最高权重的次数。结果写入 `results/metrics/submission_smoke_rankic.csv`。这里的 `mean_rankic` 用于验证评估流程。[合成测试源码](scripts/run_submission_smoke.py)
+
+## 在真实行情上复现
+
+论文实验的数据截止日为 2026-06-05。从 GitHub 克隆后，`data/` 和 `results/` 中的实验目录只有占位文件。按目标准备输入即可。
+
+| 目标 | 需要准备的输入 | 运行入口 |
+| --- | --- | --- |
+| 构建 300 只股票的特征 | 使用 BaoStock 全 A 日线，下载时指定 `--end-date 2026-06-05`。精确对齐论文还需要使用当时的股票池快照。 | [下载日线](scripts/download_baostock_all_a_daily.py) → [构建特征](scripts/build_p51_all_a_features.py)（`--sample-sizes 300`） |
+| 训练论文中的行业适配模型 | 300 股特征、行业标签及 PatchTST 初始化权重。P96 使用 `industry_supergroup`、32 维适配器隐藏层、0.10 残差系数和 0 路由先验权重。 | [训练启动脚本](scripts/launch_p87_industry_prior_moe_detached.sh) · [配置与消融记录](docs/04_transformer_moe/P100_创新点审计收口报告_2026-06-07.md) |
+| 用训练好的模型评分 | 将三个 P96 权重（种子 7、42、2026）放入 `results/models/`，并准备覆盖目标日期的特征文件。 | [评分脚本](scripts/score_p87_latest_icmoe.py) 的 `--features` 和 `--as-of-date` 参数指定输入和日期，`--allow-stale-days 0` 只纳入当天有特征的股票。 |
 
 ## 仓库导航
 
