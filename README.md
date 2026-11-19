@@ -4,6 +4,12 @@
 
 [论文 PDF](paper.pdf) · [课程海报](CS3308-ML-poster.pdf) · [实验记录](docs/03_benchmark_and_results/) · [项目索引](PROJECT_INDEX.md)
 
+## 课程海报
+
+[![IC-MoE PatchTST 课程海报，包含模型架构与实验结果](poster_design/ic-moe-patchtst-poster.png)](CS3308-ML-poster.pdf)
+
+点击海报可打开原始 PDF，放大查看公式和实验表格。
+
 ## 模型如何打分
 
 1. **学习 K 线形态。** 各股票共用一个 PatchTST 编码器。它把过去 60 个交易日的量价特征按每 15 日一段切分，将连续数值投影为向量，再通过 Transformer 提取时间特征。
